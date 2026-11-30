@@ -7,6 +7,19 @@ hide:
 
 <!-- include README.md "" -->
 
+## Examples
+
+```sh
+clang --target=i386-pc-os2 -Os hello.c -o hello.exe               # 32-bit
+clang --target=i386-pc-os2 -mwindows -Os pmhello.c -o pmhello.exe # 32-bit PM
+clang --target=i386-pc-os2 -shared -Os mylib.c -o MYLIB.DLL       # 32-bit DLL
+clang --target=i8086-pc-os2 -Os hello.c -o hello.exe              # 16-bit, small model
+clang --target=i8086-pc-os2 -mcmodel=large -Os app.c -o app.exe   # 16-bit, large model
+clang --target=i8086-pc-os2 -shared -Os mylib.c -o MYLIB.DLL      # 16-bit DLL
+python3 tools/os2-imports.py MYLIB.DLL > mylib.lnk                # its imports
+clang --target=i8086-pc-os2 -Os app.c -Wl,@mylib.lnk -o app.exe   # a program that uses it
+```
+
 <div class="grid cards" markdown>
 
 -   :material-folder-open: **What's here**
