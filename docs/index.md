@@ -31,6 +31,6 @@ hide:
 
     ---
 
-    The sysroots ship in the [clang-dos toolchain package](https://clang-retro.github.io/dos-sdk/toolchain/).
+    The sysroots ship in the [clang-retro toolchain package](https://clang-retro.github.io/dos-sdk/toolchain/).
 
 </div>
