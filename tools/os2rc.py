@@ -63,7 +63,7 @@ then, for each resource, type, id (16 bits each), size (32 bits) and the
 data.
 
 Copyright (C) clang-retro contributors.
-SPDX-License-Identifier: AGPL-3.0-only
+SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """
 import os
 import re

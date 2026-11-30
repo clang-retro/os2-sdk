@@ -10,7 +10,7 @@ Reads the resident and nonresident name tables of a 16-bit (NE) or 32-bit
     import DLLCOUNT MYDLL.1
 
 Copyright (C) clang-retro contributors.
-SPDX-License-Identifier: AGPL-3.0-only
+SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """
 import struct
 import sys

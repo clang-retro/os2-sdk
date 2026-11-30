@@ -4,7 +4,7 @@
  * (OS2.INI and other .INI files).
  *
  * Copyright (C) clang-retro contributors.
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  */
 #ifndef __PMSHL_H
 #define __PMSHL_H

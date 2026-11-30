@@ -5,7 +5,7 @@
  * calls (DosSetExceptionHandler and the rest) are in bsedos.h.
  *
  * Copyright (C) clang-retro contributors.
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  *
  * A handler is
  *

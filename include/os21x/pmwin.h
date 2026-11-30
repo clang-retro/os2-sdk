@@ -13,7 +13,7 @@
  * Coordinates and sizes in window calls are SHORT, as in OS/2 1.x.
  *
  * Copyright (C) clang-retro contributors.
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  */
 #ifndef __PMWIN_H
 #define __PMWIN_H
