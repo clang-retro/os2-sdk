@@ -3,7 +3,7 @@
  * that checks that each process has its own copy of the DLL's data.
  *
  * Copyright (C) clang-retro contributors.
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  */
 #include <os2.h>
 #include <stdio.h>

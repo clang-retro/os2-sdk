@@ -9,7 +9,7 @@ names are upper case, as the __pascal convention makes them). A function
 without an import would compile and then fail to link.
 
 Copyright (C) clang-retro contributors.
-SPDX-License-Identifier: AGPL-3.0-only
+SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """
 import os
 import re

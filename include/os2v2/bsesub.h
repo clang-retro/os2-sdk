@@ -3,7 +3,7 @@
  * (MOUCALLS) API for 32-bit programs.
  *
  * Copyright (C) clang-retro contributors.
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  *
  * These are 16-bit calls on every OS/2. Each function here is an inline
  * that calls the 16-bit one through __os2_call16 and a 16-bit stub, both

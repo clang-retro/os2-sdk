@@ -4,7 +4,7 @@
  * OS/2 1.x and 32-bit OS/2.
  *
  * Copyright (C) clang-retro contributors.
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  */
 #ifndef __BSEERR_H
 #define __BSEERR_H

@@ -4,7 +4,7 @@
 # and the 16-bit keywords are defined here), with warnings as errors.
 #
 # Copyright (C) clang-retro contributors.
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)
 cc=${1:-clang}
