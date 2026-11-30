@@ -1,5 +1,8 @@
 # OS/2 SDK for clang-retro
 
+[![built with clang-retro](https://clang-retro.github.io/assets/brand/badges/built-with.svg)](https://clang-retro.github.io/)
+[![target: OS/2](https://clang-retro.github.io/assets/brand/badges/os2.svg)](https://clang-retro.github.io/os2-sdk/)
+
 C programs for OS/2 with clang-retro's clang, picolibc and JWlink:
 
 | Target | Triple | Output | Runs on |
