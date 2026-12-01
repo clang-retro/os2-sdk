@@ -1364,6 +1364,236 @@ typedef LONG IPT, *PIPT;
 #define SPBQ_ALWAYSUPDATE  1
 #define SPBQ_DONOTUPDATE   3
 
+/* Atoms */
+typedef LHANDLE HATOMTABLE, *PHATOMTABLE;
+typedef ULONG   ATOM, *PATOM;
+HATOMTABLE APIENTRY WinQuerySystemAtomTable(VOID);
+HATOMTABLE APIENTRY WinCreateAtomTable(ULONG cbInitial, ULONG cBuckets);
+HATOMTABLE APIENTRY WinDestroyAtomTable(HATOMTABLE hAtomTbl);
+ATOM  APIENTRY WinAddAtom(HATOMTABLE hAtomTbl, PCSZ pszAtomName);
+ATOM  APIENTRY WinFindAtom(HATOMTABLE hAtomTbl, PCSZ pszAtomName);
+ATOM  APIENTRY WinDeleteAtom(HATOMTABLE hAtomTbl, ATOM atom);
+ULONG APIENTRY WinQueryAtomUsage(HATOMTABLE hAtomTbl, ATOM atom);
+ULONG APIENTRY WinQueryAtomLength(HATOMTABLE hAtomTbl, ATOM atom);
+ULONG APIENTRY WinQueryAtomName(HATOMTABLE hAtomTbl, ATOM atom, PSZ pchBuffer,
+                                ULONG cchBufferMax);
+
+/* Strings and code pages */
+#define WCS_ERROR 0
+#define WCS_EQ    1
+#define WCS_LT    2
+#define WCS_GT    3
+ULONG APIENTRY WinCompareStrings(HAB hab, ULONG idcp, ULONG idcc, PCSZ psz1,
+                                 PCSZ psz2, ULONG reserved);
+ULONG APIENTRY WinUpper(HAB hab, ULONG idcp, ULONG idcc, PSZ psz);
+ULONG APIENTRY WinUpperChar(HAB hab, ULONG idcp, ULONG idcc, ULONG c);
+PSZ   APIENTRY WinNextChar(HAB hab, ULONG idcp, ULONG idcc, PCSZ psz);
+PSZ   APIENTRY WinPrevChar(HAB hab, ULONG idcp, ULONG idcc, PCSZ pszStart,
+                           PCSZ psz);
+UCHAR APIENTRY WinCpTranslateChar(HAB hab, ULONG cpSrc, UCHAR chSrc, ULONG cpDst);
+BOOL  APIENTRY WinCpTranslateString(HAB hab, ULONG cpSrc, PCSZ pszSrc, ULONG cpDst,
+                                    ULONG cchDestMax, PSZ pchDest);
+ULONG APIENTRY WinQueryCp(HMQ hmq);
+BOOL  APIENTRY WinSetCp(HMQ hmq, ULONG idCodePage);
+ULONG APIENTRY WinQueryCpList(HAB hab, ULONG ccpMax, PULONG prgcp);
+
+/* The version of PM, and the error details */
+ULONG APIENTRY WinQueryVersion(HAB hab);
+typedef struct _ERRINFO {
+    ULONG   cbFixedErrInfo;
+    ERRORID idError;
+    ULONG   cDetailLevel;
+    ULONG   offaoffszMsg;
+    ULONG   offBinaryData;
+} ERRINFO, *PERRINFO;
+PERRINFO APIENTRY WinGetErrorInfo(HAB hab);
+BOOL     APIENTRY WinFreeErrorInfo(PERRINFO perrinfo);
+
+/* Device contexts, presentation spaces and regions of windows */
+HDC  APIENTRY WinOpenWindowDC(HWND hwnd);
+HDC  APIENTRY WinQueryWindowDC(HWND hwnd);
+HWND APIENTRY WinWindowFromDC(HDC hdc);
+HPS  APIENTRY WinGetScreenPS(HWND hwndDesktop);
+#define PSF_LOCKWINDOWUPDATE 0x0001
+#define PSF_CLIPUPWARDS      0x0002
+#define PSF_CLIPDOWNWARDS    0x0004
+#define PSF_CLIPSIBLINGS     0x0008
+#define PSF_CLIPCHILDREN     0x0010
+#define PSF_PARENTCLIP       0x0020
+HPS  APIENTRY WinGetClipPS(HWND hwnd, HWND hwndClip, ULONG fl);
+BOOL APIENTRY WinLockVisRegions(HWND hwndDesktop, BOOL fLock);
+LONG APIENTRY WinQueryUpdateRegion(HWND hwnd, HRGN hrgn);
+LONG APIENTRY WinExcludeUpdateRegion(HPS hps, HWND hwnd);
+BOOL APIENTRY WinValidateRegion(HWND hwnd, HRGN hrgn, BOOL fIncludeChildren);
+BOOL APIENTRY WinEnableWindowUpdate(HWND hwnd, BOOL fEnable);
+BOOL APIENTRY WinIsWindowShowing(HWND hwnd);
+ULONG APIENTRY WinQueryVisibleRegion(HWND hwnd, HRGN hrgn);
+LONG APIENTRY WinRealizePalette(HWND hwnd, HPS hps, PULONG pcclr);
+#define SBMP_OLD_SYSMENU     1
+#define SBMP_OLD_SBUPARROW   2
+#define SBMP_OLD_SBDNARROW   3
+#define SBMP_OLD_SBRGARROW   4
+#define SBMP_OLD_SBLFARROW   5
+#define SBMP_MENUCHECK       6
+#define SBMP_OLD_CHECKBOXES  7
+#define SBMP_BTNCORNERS      8
+#define SBMP_OLD_MINBUTTON   9
+#define SBMP_OLD_MAXBUTTON   10
+#define SBMP_OLD_RESTOREBUTTON 11
+#define SBMP_OLD_CHILDSYSMENU 12
+#define SBMP_DRIVE           15
+#define SBMP_FILE            16
+#define SBMP_FOLDER          17
+#define SBMP_TREEPLUS        18
+#define SBMP_TREEMINUS       19
+#define SBMP_PROGRAM         22
+#define SBMP_MENUATTACHED    23
+#define SBMP_SIZEBOX         24
+#define SBMP_SYSMENU         25
+#define SBMP_MINBUTTON       26
+#define SBMP_MAXBUTTON       27
+#define SBMP_RESTOREBUTTON   28
+#define SBMP_CHILDSYSMENU    29
+HBITMAP APIENTRY WinGetSysBitmap(HWND hwndDesktop, ULONG ibm);
+
+/* Input, focus and the message queue */
+BOOL APIENTRY WinEnablePhysInput(HWND hwndDesktop, BOOL fEnable);
+BOOL APIENTRY WinIsPhysInputEnabled(HWND hwndDesktop);
+BOOL APIENTRY WinSetSysModalWindow(HWND hwndDesktop, HWND hwnd);
+HWND APIENTRY WinQuerySysModalWindow(HWND hwndDesktop);
+BOOL APIENTRY WinIsThreadActive(HAB hab);
+BOOL APIENTRY WinCheckInput(HAB hab);
+BOOL APIENTRY WinFocusChange(HWND hwndDesktop, HWND hwndNewFocus,
+                             ULONG flFocusChange);
+typedef struct _MQINFO {
+    ULONG cb;
+    PID   pid;
+    TID   tid;
+    ULONG cmsgs;
+    PVOID pReserved;
+} MQINFO, *PMQINFO;
+BOOL APIENTRY WinQueryQueueInfo(HMQ hmq, PMQINFO pmqi, ULONG cbCopy);
+#define SMI_NOINTEREST     0x0001
+#define SMI_INTEREST       0x0002
+#define SMI_RESET          0x0004
+#define SMI_AUTODISPATCH   0x0008
+#define SMIM_ALL           0x0EFF
+BOOL APIENTRY WinSetMsgInterest(HWND hwnd, ULONG msg_class, LONG control);
+BOOL APIENTRY WinSetClassMsgInterest(HAB hab, PCSZ pszClassName, ULONG msg_class,
+                                     LONG control);
+BOOL APIENTRY WinSetMsgMode(HAB hab, PCSZ pszClassName, LONG control);
+BOOL APIENTRY WinSetSynchroMode(HAB hab, LONG mode);
+ULONG APIENTRY WinGetDlgMsg(HWND hwndDlg, PQMSG pqmsg);
+ULONG APIENTRY WinMultWindowFromIDs(HWND hwndParent, PHWND prghwnd, ULONG idFirst,
+                                    ULONG idLast);
+#define PM_MODEL_1X 0
+#define PM_MODEL_2X 1
+ULONG APIENTRY WinQueryWindowModel(HWND hwnd);
+
+/* Semaphores that let the message queue run while a thread waits */
+APIRET APIENTRY WinWaitEventSem(HEV hev, ULONG ulTimeout);
+APIRET APIENTRY WinRequestMutexSem(HMTX hmtx, ULONG ulTimeout);
+APIRET APIENTRY WinWaitMuxWaitSem(HMUX hmux, ULONG ulTimeout, PULONG ulUser);
+
+/* Window positions */
+BOOL APIENTRY WinGetMaxPosition(HWND hwnd, PSWP pswp);
+BOOL APIENTRY WinGetMinPosition(HWND hwnd, PSWP pswp, PPOINTL pptl);
+
+/* Pointers and the cursor */
+typedef struct _POINTERINFO {
+    ULONG   fPointer;
+    LONG    xHotspot;
+    LONG    yHotspot;
+    HBITMAP hbmPointer;
+    HBITMAP hbmColor;
+    HBITMAP hbmMiniPointer;
+    HBITMAP hbmMiniColor;
+} POINTERINFO, *PPOINTERINFO;
+HPOINTER APIENTRY WinCreatePointer(HWND hwndDesktop, HBITMAP hbmPointer,
+                                   BOOL fPointer, LONG xHotspot, LONG yHotspot);
+HPOINTER APIENTRY WinCreatePointerIndirect(HWND hwndDesktop, PPOINTERINFO pptri);
+BOOL APIENTRY WinQueryPointerInfo(HPOINTER hptr, PPOINTERINFO pPointerInfo);
+BOOL APIENTRY WinSetPointerOwner(HPOINTER hptr, PID pid, BOOL fDestroy);
+BOOL APIENTRY WinLockPointerUpdate(HWND hwndDesktop, HPOINTER hptrNew,
+                                   ULONG ulTimeInterval);
+BOOL APIENTRY WinStretchPointer(HPS hps, LONG x, LONG y, LONG cx, LONG cy,
+                                HPOINTER hptr, ULONG fs);
+typedef struct _CURSORINFO {
+    HWND  hwnd;
+    LONG  x;
+    LONG  y;
+    LONG  cx;
+    LONG  cy;
+    ULONG fs;
+    RECTL rclClip;
+} CURSORINFO, *PCURSORINFO;
+BOOL APIENTRY WinQueryCursorInfo(HWND hwndDesktop, PCURSORINFO pCursorInfo);
+
+/* Tracking rectangles */
+#define TF_LEFT             0x0001
+#define TF_TOP              0x0002
+#define TF_RIGHT            0x0004
+#define TF_BOTTOM           0x0008
+#define TF_MOVE             0x000F
+#define TF_SETPOINTERPOS    0x0010
+#define TF_GRID             0x0020
+#define TF_STANDARD         0x0040
+#define TF_ALLINBOUNDARY    0x0080
+#define TF_VALIDATETRACKRECT 0x0100
+#define TF_PARTINBOUNDARY   0x0200
+typedef struct _TRACKINFO {
+    LONG   cxBorder;
+    LONG   cyBorder;
+    LONG   cxGrid;
+    LONG   cyGrid;
+    LONG   cxKeyboard;
+    LONG   cyKeyboard;
+    RECTL  rclTrack;
+    RECTL  rclBoundary;
+    POINTL ptlMinTrackSize;
+    POINTL ptlMaxTrackSize;
+    ULONG  fs;
+} TRACKINFO, *PTRACKINFO;
+BOOL APIENTRY WinTrackRect(HWND hwnd, HPS hps, PTRACKINFO pti);
+BOOL APIENTRY WinShowTrackRect(HWND hwnd, BOOL fShow);
+
+/* Accelerator tables */
+ULONG APIENTRY WinCopyAccelTable(HACCEL haccel, PACCELTABLE pAccelTable,
+                                 ULONG cbCopyMax);
+
+/* Hooks */
+#define HMQ_CURRENT          ((HMQ)1)
+#define HK_SENDMSG           0
+#define HK_INPUT             1
+#define HK_MSGFILTER         2
+#define HK_JOURNALRECORD     3
+#define HK_JOURNALPLAYBACK   4
+#define HK_HELP              5
+#define HK_LOADER            6
+#define HK_REGISTERUSERMSG   7
+#define HK_MSGCONTROL        8
+#define HK_PLIST_ENTRY       9
+#define HK_PLIST_EXIT        10
+#define HK_FINDWORD          11
+#define HK_CODEPAGECHANGED   12
+#define HK_WINDOWDC          15
+#define HK_DESTROYWINDOW     16
+#define HK_CHECKMSGFILTER    20
+#define HK_MSGINPUT          21
+#define HK_LOCKUP            23
+#define HK_FLUSHBUF          24
+BOOL APIENTRY WinSetHook(HAB hab, HMQ hmq, LONG iHook, PFN pfnHook, HMODULE hmod);
+BOOL APIENTRY WinReleaseHook(HAB hab, HMQ hmq, LONG iHook, PFN pfnHook,
+                             HMODULE hmod);
+BOOL APIENTRY WinCallMsgFilter(HAB hab, PQMSG pqmsg, ULONG msgf);
+
+/* Window procedures in DLLs (from OS/2 1.x) */
+typedef LHANDLE HLIB, *PHLIB;
+HLIB  APIENTRY WinLoadLibrary(HAB hab, PCSZ pszLibname);
+BOOL  APIENTRY WinDeleteLibrary(HAB hab, HLIB libhandle);
+PFNWP APIENTRY WinLoadProcedure(HAB hab, HLIB libhandle, PCSZ pszProcname);
+BOOL  APIENTRY WinDeleteProcedure(HAB hab, PFNWP wndproc);
+
 /* The clipboard */
 #define CF_TEXT        1
 #define CF_BITMAP      2

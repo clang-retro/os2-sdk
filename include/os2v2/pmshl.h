@@ -107,6 +107,43 @@ BOOL  APIENTRY PrfQueryProfileData(HINI hini, PCSZ pszApp, PCSZ pszKey, PVOID pB
 BOOL  APIENTRY PrfWriteProfileData(HINI hini, PCSZ pszApp, PCSZ pszKey, PVOID pData,
                                    ULONG cchDataLen);
 
+/* The user and system profiles (OS2.INI and OS2SYS.INI) */
+typedef struct _PRFPROFILE {
+    ULONG cchUserName;
+    PSZ   pszUserName;
+    ULONG cchSysName;
+    PSZ   pszSysName;
+} PRFPROFILE, *PPRFPROFILE;
+BOOL  APIENTRY PrfQueryProfile(HAB hab, PPRFPROFILE pPrfProfile);
+BOOL  APIENTRY PrfReset(HAB hab, PPRFPROFILE pPrfProfile);
+
+/* Starting programs */
+typedef ULONG PROGCATEGORY, *PPROGCATEGORY;
+typedef struct _PROGTYPE {
+    PROGCATEGORY progc;
+    ULONG        fbVisible;
+} PROGTYPE, *PPROGTYPE;
+typedef struct _PROGDETAILS {
+    ULONG    Length;
+    PROGTYPE progt;
+    PSZ      pszTitle;
+    PSZ      pszExecutable;
+    PSZ      pszParameters;
+    PSZ      pszStartupDir;
+    PSZ      pszIcon;
+    PSZ      pszEnvironment;
+    SWP      swpInitial;
+} PROGDETAILS, *PPROGDETAILS;
+typedef LHANDLE HAPP, *PHAPP;
+#define SAF_INSTALLEDCMDLINE 0x0001
+#define SAF_STARTCHILDAPP    0x0002
+#define SAF_MAXIMIZED        0x0004
+#define SAF_MINIMIZED        0x0008
+#define SAF_BACKGROUND       0x0010
+HAPP  APIENTRY WinStartApp(HWND hwndNotify, PPROGDETAILS pDetails, PCSZ pszParams,
+                           PVOID Reserved, ULONG fbOptions);
+BOOL  APIENTRY WinTerminateApp(HAPP happ);
+
 #ifdef __cplusplus
 }
 #endif

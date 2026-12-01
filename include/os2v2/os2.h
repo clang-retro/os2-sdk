@@ -6,9 +6,9 @@
  * calls (bsedos.h, with exceptions in bsexcpt.h), the error codes
  * (bseerr.h), Vio, Kbd and Mou (bsesub.h) and, unless INCL_NOPMAPI is defined, the Presentation
  * Manager: windows, menus, dialogs and controls (pmwin.h), graphics
- * (pmgpi.h), the switch list and profiles (pmshl.h) and the file dialog
- * (pmstddlg.h). The DosDevIOCtl constants are in bsedev.h, which os2.h
- * does not include.
+ * (pmgpi.h), the switch list and profiles (pmshl.h), the file dialog
+ * (pmstddlg.h) and the help manager (pmhelp.h). The DosDevIOCtl
+ * constants are in bsedev.h, which os2.h does not include.
  *
  * The video, keyboard and mouse calls (Vio, Kbd, Mou), which are 16-bit
  * on every OS/2, are in bsesub.h, as inline functions that call them
@@ -30,6 +30,7 @@
 #include <pmgpi.h>
 #include <pmshl.h>
 #include <pmstddlg.h>
+#include <pmhelp.h>
 #endif
 
 #endif /* __OS2_H */
