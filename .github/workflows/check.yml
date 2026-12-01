@@ -20,6 +20,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 tools/check-headers.py
+      # docs/completeness.md and README.md give the current number.
+      - run: python3 tools/completeness.py --check
       - run: tools/check-syntax.sh clang
       # bsesub.h is what gen-bsesub.py writes, and its stubs can be made.
       - run: |
