@@ -1,6 +1,6 @@
 # Completeness
 
-The SDK is **23%** complete. This page tells how we measure this number,
+The SDK is **25%** complete. This page tells how we measure this number,
 and gives the number for each area of the API.
 
 ## The reference
@@ -62,7 +62,7 @@ The script puts each DLL into one area. The `AREAS` list of
 | PM windows and shell (Win, Prf, Drg, Hlp) | 16-bit (OS/2 1.x) | 398 | 166 | 41% |
 | PM graphics and printing (Gpi, Spl, Dev) | 16-bit (OS/2 1.x) | 271 | 79 | 29% |
 | **All areas** | **16-bit (OS/2 1.x)** | **1057** | **375** | **35%** |
-| Control Program (Dos) | 32-bit (OS/2 2.x to 4.5) | 231 | 164 | 70% |
+| Control Program (Dos) | 32-bit (OS/2 2.x to 4.5) | 231 | 200 | 86% |
 | Video, keyboard, mouse (Vio, Kbd, Mou) | 32-bit (OS/2 2.x to 4.5) | 110 | 43 | 39% |
 | PM windows and shell (Win, Prf, Drg, Hlp) | 32-bit (OS/2 2.x to 4.5) | 360 | 180 | 50% |
 | PM graphics and printing (Gpi, Spl, Dev) | 32-bit (OS/2 2.x to 4.5) | 341 | 82 | 24% |
@@ -71,6 +71,6 @@ The script puts each DLL into one area. The `AREAS` list of
 | TCP/IP | 32-bit (OS/2 2.x to 4.5) | 183 | 0 | 0% |
 | OpenGL | 32-bit (OS/2 2.x to 4.5) | 591 | 0 | 0% |
 | Unicode and REXX | 32-bit (OS/2 2.x to 4.5) | 124 | 0 | 0% |
-| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **469** | **19%** |
-| **All areas** | **Both** | **3517** | **844** | **23%** |
+| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **505** | **20%** |
+| **All areas** | **Both** | **3517** | **880** | **25%** |
 <!-- completeness:end -->
