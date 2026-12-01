@@ -27,6 +27,7 @@ nav:
   - "Threads and C++": threads.md
   - "libstdc++": libstdcxx.md
   - "Testing": testing.md
+  - "Completeness": completeness.md
   - "Not yet": status.md
   - "Contributing": contributing.md
   - "License": license.md

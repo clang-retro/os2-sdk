@@ -11,6 +11,8 @@ picolibc and JWlink of clang-retro:
 | 16-bit OS/2 1.x | `i8086-pc-os2` | NE program or DLL | OS/2 1.x, and 2.x to 4.x and ArcaOS |
 | 32-bit OS/2 | `i386-pc-os2` | LX program or DLL | OS/2 2.0 to 4.x, eComStation, ArcaOS |
 
+Completeness: 23% ([how we measure](docs/completeness.md))
+
 ## Quick start
 
 ```sh
@@ -24,6 +26,7 @@ clang --target=i8086-pc-os2 -Os hello.c -o hello.exe   # 16-bit
 - [How programs are built](docs/building.md)
 - [Threads and C++](docs/threads.md)
 - [Testing](docs/testing.md)
+- [Completeness](docs/completeness.md)
 - [Not yet done](docs/status.md)
 - [Documentation site](https://clang-retro.github.io/os2-sdk/)
 

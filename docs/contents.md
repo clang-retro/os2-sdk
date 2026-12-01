@@ -35,7 +35,9 @@
   which compiles `tests/headers.c` against both sets of headers and checks
   the sizes of the structures. CI runs both. `os2rc.py` is a resource
   compiler (see below). `gen-bsesub.py` writes `bsesub.h` and the 16-bit
-  stubs. `os2-imports.py` lists the exports of a 16 or 32-bit DLL as
+  stubs. `completeness.py` measures how much of the API the headers
+  declare (refer to [Completeness](completeness.md)). `os2-imports.py`
+  lists the exports of a 16 or 32-bit DLL as
   `import` directives, for linking the programs that use it.
 - `build-sysroot.sh`: builds picolibc with its OS/2 layer, the compiler-rt
   builtins, and installs the headers and import lists:
