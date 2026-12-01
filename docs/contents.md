@@ -18,8 +18,8 @@
   (buttons, entry fields, list boxes, combo boxes, scroll bars, MLEs, spin
   buttons), the clipboard, pointers and cursors (`pmwin.h`); presentation
   spaces, colors, lines, areas, paths, fonts and bitmaps (`pmgpi.h`); the
-  window list and profiles (`pmshl.h`); and the file dialog
-  (`pmstddlg.h`). `APIENTRY` is the C convention, which is what OS/2's
+  window list, profiles and program start (`pmshl.h`); the file dialog
+  (`pmstddlg.h`); and the help manager (`pmhelp.h`). `APIENTRY` is the C convention, which is what OS/2's
   `_System` is. The video, keyboard and mouse calls (Vio, Kbd, Mou), which
   are 16-bit on every OS/2, are in `bsesub.h` (see below).
 - `lib/call16.c`: the thunk from 32-bit code into the 16-bit API, built
