@@ -808,6 +808,109 @@ APIRET APIENTRY DosSetFileSizeL(HFILE hFile, LONGLONG cbSize);
 APIRET APIENTRY DosSetFileLocksL(HFILE hFile, PFILELOCKL pflUnlock,
                                  PFILELOCKL pflLock, ULONG timeout, ULONG flags);
 
+/* More Control Program calls: error classes, the state of a pipe
+   semaphore, modules, DOS sessions and their VDDs, debugging and dumps,
+   and file handles locked against other code of the process
+   (DosProtect*). */
+APIRET APIENTRY DosErrClass(ULONG code, PULONG pClass, PULONG pAction,
+                            PULONG pLocus);
+
+#define NPSS_EOI    0   /* the pipe has no data, and is at its end */
+#define NPSS_RDATA  1   /* the pipe has data to read */
+#define NPSS_WSPACE 2   /* the pipe has space to write */
+#define NPSS_CLOSE  3   /* the other end of the pipe is closed */
+#define NPSS_WAIT   0x01 /* fFlag: a thread waits on the other end */
+typedef struct _PIPESEMSTATE {
+    BYTE   fStatus;
+    BYTE   fFlag;
+    USHORT usKey;
+    USHORT usAvail;
+} PIPESEMSTATE, *PPIPESEMSTATE;
+APIRET APIENTRY DosQueryNPipeSemState(HSEM hsem, PPIPESEMSTATE pnpss, ULONG cbBuf);
+
+APIRET APIENTRY DosQueryModFromEIP(PHMODULE phMod, PULONG pObjNum, ULONG BuffLen,
+                                   PCHAR pBuff, PULONG pOffset, ULONG Address);
+APIRET APIENTRY DosReplaceModule(PCSZ pszOldModule, PCSZ pszNewModule,
+                                 PCSZ pszBackupModule);
+APIRET APIENTRY DosQueryHeaderInfo(HMODULE hmod, ULONG ulIndex, PVOID pvBuffer,
+                                   ULONG cbBuffer, ULONG ulSubFunction);
+
+/* DOS sessions and virtual device drivers */
+#ifndef __SGID_DEFINED
+#define __SGID_DEFINED
+typedef USHORT SGID;
+#endif
+typedef LHANDLE HVDD, *PHVDD;
+APIRET APIENTRY DosOpenVDD(PCSZ pszVDD, PHVDD phvdd);
+APIRET APIENTRY DosRequestVDD(HVDD hvdd, SGID sgid, ULONG cmd, ULONG cbInput,
+                              PVOID pInput, ULONG cbOutput, PVOID pOutput);
+APIRET APIENTRY DosCloseVDD(HVDD hvdd);
+APIRET APIENTRY DosQueryDOSProperty(SGID sgid, PCSZ pszName, ULONG cb, PSZ pch);
+APIRET APIENTRY DosSetDOSProperty(SGID sgid, PCSZ pszName, ULONG cb, PSZ pch);
+
+/* Debugging, performance and dumps */
+APIRET APIENTRY DosDebug(PVOID pdbgbuf);
+APIRET APIENTRY DosQuerySysState(ULONG EntityList, ULONG EntityLevel, PID pid,
+                                 TID tid, PVOID pDataBuf, ULONG cbBuf);
+APIRET APIENTRY DosPerfSysCall(ULONG ulCommand, ULONG ulParm1, ULONG ulParm2,
+                               ULONG ulParm3);
+APIRET APIENTRY DosVerifyPidTid(PID pid, TID tid);
+APIRET APIENTRY DosQueryABIOSSupport(ULONG reserved);
+#define DDP_DISABLEPROCDUMP 0x00000000
+#define DDP_ENABLEPROCDUMP  0x00000001
+#define DDP_PERFORMPROCDUMP 0x00000002
+APIRET APIENTRY DosDumpProcess(ULONG flag, ULONG drive, PID pid);
+#define SPU_DISABLESUPPRESSION 0x00000000
+#define SPU_ENABLESUPPRESSION  0x00000001
+APIRET APIENTRY DosSuppressPopUps(ULONG flag, ULONG drive);
+APIRET APIENTRY DosForceSystemDump(ULONG reserved);
+
+/* Locked file handles: DosProtectOpen gives a lock ID, and only the code
+   that has the ID can use the handle. */
+typedef ULONG FHLOCK, *PFHLOCK;
+APIRET APIENTRY DosProtectOpen(PCSZ pszFileName, PHFILE phf, PULONG pulAction,
+                               ULONG cbFile, ULONG ulAttribute, ULONG fsOpenFlags,
+                               ULONG fsOpenMode, PEAOP2 peaop2,
+                               PFHLOCK pfhFileHandleLockID);
+APIRET APIENTRY DosProtectClose(HFILE hFile, FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectRead(HFILE hFile, PVOID pBuffer, ULONG cbRead,
+                               PULONG pcbActual, FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectWrite(HFILE hFile, PVOID pBuffer, ULONG cbWrite,
+                                PULONG pcbActual, FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectSetFilePtr(HFILE hFile, LONG ib, ULONG method,
+                                     PULONG ibActual, FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectSetFileSize(HFILE hFile, ULONG cbSize,
+                                      FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectQueryFHState(HFILE hFile, PULONG pMode,
+                                       FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectSetFHState(HFILE hFile, ULONG mode,
+                                     FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectQueryFileInfo(HFILE hFile, ULONG ulInfoLevel, PVOID pInfo,
+                                        ULONG cbInfoBuf, FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectSetFileInfo(HFILE hFile, ULONG ulInfoLevel, PVOID pInfo,
+                                      ULONG cbInfoBuf, FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectEnumAttribute(ULONG ulRefType, PVOID pvFile, ULONG ulEntry,
+                                        PVOID pvBuf, ULONG cbBuf, PULONG pulCount,
+                                        ULONG ulInfoLevel, FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectSetFileLocks(HFILE hFile, PFILELOCK pflUnlock,
+                                       PFILELOCK pflLock, ULONG timeout, ULONG flags,
+                                       FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosCancelLockRequest(HFILE hFile, PFILELOCK pflLock);
+
+/* The same, for files over 2 GiB */
+APIRET APIENTRY DosProtectOpenL(PCSZ pszFileName, PHFILE phf, PULONG pulAction,
+                                LONGLONG cbFile, ULONG ulAttribute,
+                                ULONG fsOpenFlags, ULONG fsOpenMode, PEAOP2 peaop2,
+                                PFHLOCK pfhFileHandleLockID);
+APIRET APIENTRY DosProtectSetFilePtrL(HFILE hFile, LONGLONG ib, ULONG method,
+                                      PLONGLONG ibActual, FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectSetFileSizeL(HFILE hFile, LONGLONG cbSize,
+                                       FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosProtectSetFileLocksL(HFILE hFile, PFILELOCKL pflUnlock,
+                                        PFILELOCKL pflLock, ULONG timeout,
+                                        ULONG flags, FHLOCK fhFileHandleLockID);
+APIRET APIENTRY DosCancelLockRequestL(HFILE hFile, PFILELOCKL pflLock);
+
 /* File systems and disks */
 #define FSIL_ALLOC  1
 #define FSIL_VOLSER 2
