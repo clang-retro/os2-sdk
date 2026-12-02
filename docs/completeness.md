@@ -1,6 +1,6 @@
 # Completeness
 
-The SDK is **42%** complete. This page tells how we measure this number,
+The SDK is **43%** complete. This page tells how we measure this number,
 and gives the number for each area of the API.
 
 ## The reference
@@ -70,8 +70,8 @@ The script puts each DLL into one area. The `AREAS` list of
 | Workplace Shell (Wp, Som) | 32-bit (OS/2 2.x to 4.5) | 328 | 0 | 0% |
 | Multimedia (MMIO, MCI, DIVE) | 32-bit (OS/2 2.x to 4.5) | 192 | 0 | 0% |
 | TCP/IP | 32-bit (OS/2 2.x to 4.5) | 183 | 0 | 0% |
-| OpenGL | 32-bit (OS/2 2.x to 4.5) | 591 | 387 | 65% |
+| OpenGL | 32-bit (OS/2 2.x to 4.5) | 591 | 405 | 68% |
 | Unicode and REXX | 32-bit (OS/2 2.x to 4.5) | 124 | 0 | 0% |
-| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **1136** | **46%** |
-| **All areas** | **Both** | **3517** | **1511** | **42%** |
+| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **1154** | **46%** |
+| **All areas** | **Both** | **3517** | **1529** | **43%** |
 <!-- completeness:end -->
