@@ -74,6 +74,24 @@ main(void)
     rc = KbdPeek(&key, 0);
     check("KbdPeek", rc == 0, key.fbStatus);
 
+    /* The calls that gen-bsesub.py has since the first version. */
+    VIOCONFIGINFO cfg = { sizeof cfg };
+    rc = VioGetConfig(VIO_CONFIG_CURRENT, &cfg, 0);
+    check("VioGetConfig", rc == 0 && cfg.cbMemory != 0, cfg.adapter);
+    USHORT type = 9;
+    rc = VioCheckCharType(&type, 2, 70, 0);
+    check("VioCheckCharType", rc == 0 && type == 0, type);
+    KBDHWID hwid = { sizeof hwid };
+    rc = KbdGetHWID(&hwid, 0);
+    check("KbdGetHWID", rc == 0, hwid.idKbd);
+    HKBD hkbd;
+    rc = KbdOpen(&hkbd);
+    check("KbdOpen", rc == 0, rc);
+    if (rc == 0) {
+        rc = KbdClose(hkbd);
+        check("KbdClose", rc == 0, rc);
+    }
+
     HMOU hmou;
     rc = MouOpen(NULL, &hmou);
     /* The boot diskettes have no mouse driver: ERROR_MOUSE_NO_DEVICE. */
