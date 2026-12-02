@@ -323,6 +323,331 @@ static __inline__ USHORT DosGetMessage(PCHAR FAR *ppchVTable, USHORT usVCount,
                              pszFileName, pcbMsg, (PVOID)seg);
 }
 
+/* ---- Code pages and national language support ---------------------- */
+
+typedef struct _COUNTRYCODE {
+    USHORT country;
+    USHORT codepage;
+} COUNTRYCODE, FAR *PCOUNTRYCODE;
+
+typedef struct _COUNTRYINFO {
+    USHORT country;
+    USHORT codepage;
+    USHORT fsDateFmt;
+    CHAR   szCurrency[5];
+    CHAR   szThousandsSeparator[2];
+    CHAR   szDecimal[2];
+    CHAR   szDateSeparator[2];
+    CHAR   szTimeSeparator[2];
+    UCHAR  fsCurrencyFmt;
+    UCHAR  cDecimalPlace;
+    UCHAR  fsTimeFmt;
+    USHORT abReserved1[2];
+    CHAR   szDataSeparator[2];
+    USHORT abReserved2[5];
+} COUNTRYINFO, FAR *PCOUNTRYINFO;
+
+USHORT APIENTRY DosGetCtryInfo(USHORT cbBuf, PCOUNTRYCODE pctryc,
+                               PCOUNTRYINFO pctryi, PUSHORT pcbCtryInfo);
+USHORT APIENTRY DosCaseMap(USHORT usLength, PCOUNTRYCODE pctryc,
+                           PCHAR pchStr);
+USHORT APIENTRY DosGetCollate(USHORT cbBuf, PCOUNTRYCODE pctryc,
+                              PCHAR pchBuf, PUSHORT pcbTable);
+USHORT APIENTRY DosGetDBCSEv(USHORT cbBuf, PCOUNTRYCODE pctryc,
+                             PCHAR pchBuf);
+USHORT APIENTRY DosGetCp(USHORT cbBuf, PUSHORT pBuf, PUSHORT pcbCodePgLst);
+USHORT APIENTRY DosSetCp(USHORT usCodePage, USHORT usReserved);
+USHORT APIENTRY DosSetProcCp(USHORT usCodePage, USHORT usReserved);
+
+/* ---- Processes, threads and signals -------------------------------- */
+
+USHORT APIENTRY DosGetPPID(USHORT pidChild, PUSHORT ppidParent);
+USHORT APIENTRY DosSuspendThread(TID tid);
+USHORT APIENTRY DosResumeThread(TID tid);
+USHORT APIENTRY DosPtrace(PBYTE pPtraceBuf);
+
+#define SIG_CTRLC     1
+#define SIG_BROKENPIPE 2
+#define SIG_KILLPROCESS 3
+#define SIG_CTRLBREAK 4
+#define SIG_PFLG_A    5
+#define SIG_PFLG_B    6
+#define SIG_PFLG_C    7
+#define SIG_CSIGNALS  8
+
+#define SIGA_KILL        0
+#define SIGA_IGNORE      1
+#define SIGA_ACCEPT      2
+#define SIGA_ERROR       3
+#define SIGA_ACKNOWLEDGE 4
+
+#define HLDSIG_ENABLE  0
+#define HLDSIG_DISABLE 1
+
+#define FLGP_SUBTREE 0
+#define FLGP_PID     1
+
+#define PFLG_A 0
+#define PFLG_B 1
+#define PFLG_C 2
+
+typedef VOID (APIENTRY *PFNSIGHANDLER)(USHORT usSigArg, USHORT usSigNum);
+
+USHORT APIENTRY DosSetSigHandler(PFNSIGHANDLER pfnSigHandler,
+                                 PFNSIGHANDLER FAR *ppfnPrev,
+                                 PUSHORT pfAction, USHORT fAction,
+                                 USHORT usSigNum);
+USHORT APIENTRY DosHoldSignal(USHORT fDisable);
+USHORT APIENTRY DosFlagProcess(PID pid, USHORT fScope, USHORT usFlagNum,
+                               USHORT usFlagArg);
+USHORT APIENTRY DosSendSignal(USHORT idProcess, USHORT usSigNumber);
+
+/* ---- Semaphores and timers ----------------------------------------- */
+
+typedef USHORT HTIMER, FAR *PHTIMER;
+
+USHORT APIENTRY DosMuxSemWait(PUSHORT pisemCleared, PVOID pmsxl,
+                              LONG lTimeOut);
+USHORT APIENTRY DosTimerAsync(ULONG ulTime, HSEM hsem, PHTIMER phtimer);
+USHORT APIENTRY DosTimerStart(ULONG ulTime, HSEM hsem, PHTIMER phtimer);
+USHORT APIENTRY DosTimerStop(HTIMER htimer);
+
+/* ---- Memory and hardware ------------------------------------------- */
+
+USHORT APIENTRY DosReallocHuge(USHORT cSegs, USHORT cbPartialSeg, SEL sel);
+USHORT APIENTRY DosCLIAccess(VOID);
+USHORT APIENTRY DosPortAccess(USHORT usReserved, USHORT fRelease,
+                              USHORT usFirstPort, USHORT usLastPort);
+USHORT APIENTRY DosSetVec(USHORT usVecNum, PFN pfnFun, PFN FAR *ppfnPrev);
+USHORT APIENTRY DosPhysicalDisk(USHORT usFunction, PBYTE pbOutBuf,
+                                USHORT cbOutBuf, PBYTE pbParmBuf,
+                                USHORT cbParmBuf);
+USHORT APIENTRY DosQSysInfo(USHORT index, PBYTE pbSysInfo, USHORT cbSysInfo);
+USHORT APIENTRY DosErrClass(USHORT usErrCode, PUSHORT pusClass,
+                            PUSHORT pfsAction, PUSHORT pusLocus);
+
+/* ---- Files and file systems ---------------------------------------- */
+
+#define FSIL_ALLOC 1
+#define FSIL_VOLSER 2
+
+USHORT APIENTRY DosQFSInfo(USHORT usDriveNumber, USHORT usFSInfoLevel,
+                           PBYTE pbInfo, USHORT cbInfo);
+USHORT APIENTRY DosSetFSInfo(USHORT usDriveNumber, USHORT usFSInfoLevel,
+                             PBYTE pbInfo, USHORT cbInfo);
+USHORT APIENTRY DosQVerify(PUSHORT pfVerifyOn);
+USHORT APIENTRY DosSetVerify(USHORT fVerify);
+USHORT APIENTRY DosFileLocks(HFILE hf, PLONG pUnlock, PLONG pLock);
+USHORT APIENTRY DosReadAsync(HFILE hf, PULONG hsemRam, PUSHORT pusErrCode,
+                             PVOID pvBuf, USHORT cbBuf, PUSHORT pcbBytesRead);
+USHORT APIENTRY DosWriteAsync(HFILE hf, PULONG hsemRam, PUSHORT pusErrCode,
+                              PVOID pvBuf, USHORT cbBuf,
+                              PUSHORT pcbBytesWritten);
+USHORT APIENTRY DosQAppType(PSZ pszPrgName, PUSHORT pusType);
+
+/* OS/2 1.2 and later: extended attributes and installable file systems.
+   peaop points to an EAOP structure, or is NULL. */
+USHORT APIENTRY DosOpen2(PSZ pszFname, PHFILE phf, PUSHORT pusAction,
+                         ULONG ulFSize, USHORT usAttr, USHORT usOpenFlags,
+                         ULONG ulOpenMode, PVOID peaop, ULONG ulReserved);
+USHORT APIENTRY DosMkDir2(PSZ pszDir, PVOID peaop, ULONG ulReserved);
+USHORT APIENTRY DosSetPathInfo(PSZ pszPath, USHORT usInfoLevel,
+                               PBYTE pbInfoBuf, USHORT cbInfoBuf,
+                               USHORT usFlags, ULONG ulReserved);
+USHORT APIENTRY DosFindFirst2(PSZ pszFSpec, PHDIR phdir, USHORT usAttr,
+                              PVOID pfindbuf, USHORT cbBuf, PUSHORT pcSearch,
+                              USHORT usInfoLevel, ULONG ulReserved);
+USHORT APIENTRY DosFindNotifyFirst(PSZ pszPath, PHDIR hdir, USHORT usAttr,
+                                   PBYTE pbBuf, USHORT cbBuf, PUSHORT pcChg,
+                                   USHORT usInfoLevel, ULONG ulTimeOut,
+                                   ULONG ulReserved);
+USHORT APIENTRY DosFindNotifyNext(HDIR hdir, PVOID pBuf, USHORT cbBuf,
+                                  PUSHORT pcChg, ULONG ulTimeOut);
+USHORT APIENTRY DosFindNotifyClose(HDIR hdir);
+USHORT APIENTRY DosFSAttach(PSZ pszDevName, PSZ pszFSD, PBYTE pbDataBuf,
+                            USHORT cbDataBuf, USHORT fsOp, ULONG ulReserved);
+USHORT APIENTRY DosQFSAttach(PSZ pszDev, USHORT usOrdinal,
+                             USHORT usInfoLevel, PBYTE pbFSAttBuf,
+                             PUSHORT pcbAttBuf, ULONG ulReserved);
+USHORT APIENTRY DosFSCtl(PBYTE pbDataArea, USHORT cbDataArea,
+                         PUSHORT pcbDataArea, PBYTE pbParmList,
+                         USHORT cbParmList, PUSHORT pcbParmList,
+                         USHORT usFunCode, PSZ pszRoute, HFILE hf,
+                         USHORT usRouteMethod, ULONG ulReserved);
+USHORT APIENTRY DosFileIO(HFILE hf, PBYTE pbCmd, USHORT cbCmd,
+                          PUSHORT pusErr);
+USHORT APIENTRY DosEditName(USHORT usEditLevel, PSZ pszSrc, PSZ pszEdit,
+                            PBYTE pszDst, USHORT cbDst);
+USHORT APIENTRY DosCopy(PSZ pszSrc, PSZ pszDst, USHORT usOpt,
+                        ULONG ulReserved);
+USHORT APIENTRY DosShutdown(ULONG ulReserved);
+
+/* ---- Queues (QUECALLS) --------------------------------------------- */
+
+#define QUE_FIFO     0
+#define QUE_LIFO     1
+#define QUE_PRIORITY 2
+
+typedef struct _QUEUERESULT {
+    PID    pidProcess;
+    USHORT usEventCode;
+} QUEUERESULT, FAR *PQUEUERESULT;
+
+USHORT APIENTRY DosCreateQueue(PHQUEUE phqueue, USHORT fQueueOrder,
+                               PSZ pszQueueName);
+USHORT APIENTRY DosOpenQueue(PUSHORT ppidOwner, PHQUEUE phqueue,
+                             PSZ pszQueueName);
+USHORT APIENTRY DosCloseQueue(HQUEUE hqueue);
+USHORT APIENTRY DosPurgeQueue(HQUEUE hqueue);
+USHORT APIENTRY DosQueryQueue(HQUEUE hqueue, PUSHORT pcElements);
+USHORT APIENTRY DosReadQueue(HQUEUE hqueue, PQUEUERESULT pqresc,
+                             PUSHORT pcbElement, PULONG ppBuf,
+                             USHORT usElement, UCHAR fWait,
+                             PBYTE pbElemPrty, HSEM hsem);
+USHORT APIENTRY DosPeekQueue(HQUEUE hqueue, PQUEUERESULT pqresc,
+                             PUSHORT pcbElement, PULONG ppBuf,
+                             PUSHORT pusElementCode, UCHAR fWait,
+                             PBYTE pbElemPrty, ULONG hsem);
+USHORT APIENTRY DosWriteQueue(HQUEUE hqueue, USHORT usRequest, USHORT cbBuf,
+                              PBYTE pbBuf, UCHAR fPriority);
+
+/* ---- Named pipes (NAMPIPES) ---------------------------------------- */
+
+#define NP_ACCESS_INBOUND    0x0000
+#define NP_ACCESS_OUTBOUND   0x0001
+#define NP_ACCESS_DUPLEX     0x0002
+#define NP_INHERIT           0x0000
+#define NP_NOINHERIT         0x0080
+#define NP_WRITEBEHIND       0x0000
+#define NP_NOWRITEBEHIND     0x4000
+#define NP_READMODE_BYTE     0x0000
+#define NP_READMODE_MESSAGE  0x0100
+#define NP_TYPE_BYTE         0x0000
+#define NP_TYPE_MESSAGE      0x0400
+#define NP_END_CLIENT        0x0000
+#define NP_END_SERVER        0x4000
+#define NP_WAIT              0x0000
+#define NP_NOWAIT            0x8000
+#define NP_UNLIMITED_INSTANCES 0x00FF
+#define NP_ICOUNT            0x00FF
+
+#define NP_STATE_DISCONNECTED 1
+#define NP_STATE_LISTENING    2
+#define NP_STATE_CONNECTED    3
+#define NP_STATE_CLOSING      4
+
+typedef struct _AVAILDATA {
+    USHORT cbpipe;
+    USHORT cbmessage;
+} AVAILDATA, FAR *PAVAILDATA;
+
+typedef struct _PIPESEMSTATE {
+    BYTE   fStatus;
+    BYTE   fFlag;
+    USHORT usKey;
+    USHORT usAvail;
+} PIPESEMSTATE, FAR *PPIPESEMSTATE;
+
+USHORT APIENTRY DosMakeNmPipe(PSZ pszName, PHPIPE php, USHORT fsOpenMode,
+                              USHORT fsPipeMode, USHORT cbOutBuf,
+                              USHORT cbInBuf, ULONG ulTimeOut);
+USHORT APIENTRY DosQNmPipeInfo(HPIPE hp, USHORT usInfoLevel, PBYTE pbBuf,
+                               USHORT cb);
+USHORT APIENTRY DosConnectNmPipe(HPIPE hp);
+USHORT APIENTRY DosDisConnectNmPipe(HPIPE hp);
+USHORT APIENTRY DosQNmPHandState(HPIPE hp, PUSHORT pfsState);
+USHORT APIENTRY DosSetNmPHandState(HPIPE hp, USHORT fsState);
+USHORT APIENTRY DosPeekNmPipe(HPIPE hp, PBYTE pbBuf, USHORT cbBuf,
+                              PUSHORT pcbRead, PAVAILDATA pavl,
+                              PUSHORT pfsState);
+USHORT APIENTRY DosWaitNmPipe(PSZ pszName, ULONG ulTimeOut);
+USHORT APIENTRY DosTransactNmPipe(HPIPE hp, PBYTE pbInBuf, USHORT cbIn,
+                                  PBYTE pbOutBuf, USHORT cbOut,
+                                  PUSHORT pcbRead);
+USHORT APIENTRY DosCallNmPipe(PSZ pszName, PBYTE pbInBuf, USHORT cbIn,
+                              PBYTE pbOutBuf, USHORT cbOut, PUSHORT pcbRead,
+                              ULONG ulTimeOut);
+USHORT APIENTRY DosSetNmPipeSem(HPIPE hp, HSEM hsem, USHORT usKeyVal);
+USHORT APIENTRY DosQNmPipeSemState(HSEM hsem, PPIPESEMSTATE pnpss,
+                                   USHORT cbBuf);
+
+/* ---- Sessions (SESMGR) --------------------------------------------- */
+
+#define SSF_RELATED_INDEPENDENT 0
+#define SSF_RELATED_CHILD       1
+#define SSF_FGBG_FORE           0
+#define SSF_FGBG_BACK           1
+#define SSF_TRACEOPT_NONE       0
+#define SSF_TRACEOPT_TRACE      1
+#define SSF_INHERTOPT_SHELL     0
+#define SSF_INHERTOPT_PARENT    1
+#define SSF_TYPE_DEFAULT        0
+#define SSF_TYPE_FULLSCREEN     1
+#define SSF_TYPE_WINDOWABLEVIO  2
+#define SSF_TYPE_PM             3
+#define SSF_CONTROL_VISIBLE     0x0000
+#define SSF_CONTROL_INVISIBLE   0x0001
+#define SSF_CONTROL_MAXIMIZE    0x0002
+#define SSF_CONTROL_MINIMIZE    0x0004
+#define SSF_CONTROL_NOAUTOCLOSE 0x0008
+#define SSF_CONTROL_SETPOS      0x8000
+
+typedef struct _STARTDATA {
+    USHORT Length;
+    USHORT Related;
+    USHORT FgBg;
+    USHORT TraceOpt;
+    PSZ    PgmTitle;
+    PSZ    PgmName;
+    PBYTE  PgmInputs;
+    PBYTE  TermQ;
+    PBYTE  Environment;
+    USHORT InheritOpt;
+    USHORT SessionType;
+    PSZ    IconFile;
+    ULONG  PgmHandle;
+    USHORT PgmControl;
+    USHORT InitXPos;
+    USHORT InitYPos;
+    USHORT InitXSize;
+    USHORT InitYSize;
+} STARTDATA, FAR *PSTARTDATA;
+
+typedef struct _STATUSDATA {
+    USHORT Length;
+    USHORT SelectInd;
+    USHORT BondInd;
+} STATUSDATA, FAR *PSTATUSDATA;
+
+USHORT APIENTRY DosStartSession(PSTARTDATA pstdata, PUSHORT pidSession,
+                                PUSHORT ppid);
+USHORT APIENTRY DosSetSession(USHORT idSession, PSTATUSDATA pstsdata);
+USHORT APIENTRY DosSelectSession(USHORT idSession, ULONG ulReserved);
+USHORT APIENTRY DosStopSession(USHORT fScope, USHORT idSession,
+                               ULONG ulReserved);
+
+/* ---- Device monitors (MONCALLS) ------------------------------------ */
+
+typedef SHANDLE HMONITOR, FAR *PHMONITOR;
+
+#define MONITOR_DEFAULT 0
+#define MONITOR_BEGIN   1
+#define MONITOR_END     2
+
+USHORT APIENTRY DosMonOpen(PSZ pszDevName, PHMONITOR phmon);
+USHORT APIENTRY DosMonClose(HMONITOR hmon);
+USHORT APIENTRY DosMonReg(HMONITOR hmon, PBYTE pbInBuf, PBYTE pbOutBuf,
+                          USHORT fPosition, USHORT usIndex);
+USHORT APIENTRY DosMonRead(PBYTE pbInBuf, USHORT fWait, PBYTE pbDataBuf,
+                           PUSHORT pcbData);
+USHORT APIENTRY DosMonWrite(PBYTE pbOutBuf, PBYTE pbDataBuf, USHORT cbData);
+
+/* ---- Messages ------------------------------------------------------ */
+
+USHORT APIENTRY DosInsMessage(PCHAR FAR *ppchVTable, USHORT usVCount,
+                              PSZ pszMsg, USHORT cbMsg, PCHAR pchBuf,
+                              USHORT cbBuf, PUSHORT pcbMsg);
+
 #ifdef __cplusplus
 }
 #endif

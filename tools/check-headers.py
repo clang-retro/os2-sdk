@@ -18,10 +18,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-# A function declaration: "TYPE APIENTRY Name(", possibly with the return
-# type on the line before. Typedefs of function types are skipped.
-DECL = re.compile(r"^(?!\s*typedef)[^#/*\n]*\b(?:APIENTRY|EXPENTRY)\s+(\w+)\s*\(",
-                  re.M)
+# A function declaration: "TYPE APIENTRY Name(" (or _System, which the
+# TCP/IP headers use). The type can be a pointer. Typedefs of function
+# types, preprocessor lines and comments are skipped.
+DECL = re.compile(r"^(?!\s*(?:typedef|#|/\*|\*))[^\n]*?\b(?:APIENTRY|EXPENTRY|_System)"
+                  r"\s+(\w+)\s*\(", re.M)
 
 
 def imports(lnk):
@@ -35,15 +36,23 @@ def imports(lnk):
 
 
 def declared(incdir):
+    """Return {function: header} for the headers of include/INCDIR.
+
+    The subdirectories (sys/, netinet/ and the others) are included, but
+    not GL/: its extension prototypes are for softgl, not for OPENGL.DLL.
+    """
     found = {}
-    d = os.path.join(ROOT, "include", incdir)
-    for name in sorted(os.listdir(d)):
-        if not name.endswith(".h"):
-            continue
-        with open(os.path.join(d, name)) as f:
-            text = f.read()
-        for m in DECL.finditer(text):
-            found.setdefault(m.group(1), name)
+    top = os.path.join(ROOT, "include", incdir)
+    for d, dirs, names in os.walk(top):
+        dirs[:] = sorted(x for x in dirs if x != "GL")
+        for name in sorted(names):
+            if not name.endswith(".h"):
+                continue
+            path = os.path.join(d, name)
+            with open(path) as f:
+                text = f.read()
+            for m in DECL.finditer(text):
+                found.setdefault(m.group(1), os.path.relpath(path, top))
     return found
 
 

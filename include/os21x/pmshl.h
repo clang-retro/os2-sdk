@@ -89,6 +89,22 @@ BOOL  APIENTRY PrfQueryProfileData(HINI hini, PCSZ pszApp, PCSZ pszKey, PVOID pB
 BOOL  APIENTRY PrfWriteProfileData(HINI hini, PCSZ pszApp, PCSZ pszKey, PVOID pData,
                                    ULONG cchDataLen);
 
+/* ---- OS2.INI profile calls of OS/2 1.1 ----------------------------- */
+
+SHORT  APIENTRY WinQueryProfileInt(HAB hab, PSZ pszAppName, PSZ pszKeyName,
+                                   SHORT sDefault);
+USHORT APIENTRY WinQueryProfileString(HAB hab, PSZ pszAppName,
+                                      PSZ pszKeyName, PSZ pszError,
+                                      PVOID pszBuf, USHORT cchBuf);
+BOOL   APIENTRY WinWriteProfileString(HAB hab, PSZ pszAppName,
+                                      PSZ pszKeyName, PSZ pszValue);
+BOOL   APIENTRY WinQueryProfileSize(HAB hab, PSZ pszAppName, PSZ pszKeyName,
+                                    PUSHORT pcb);
+BOOL   APIENTRY WinQueryProfileData(HAB hab, PSZ pszAppName, PSZ pszKeyName,
+                                    PVOID pValue, PUSHORT pcb);
+BOOL   APIENTRY WinWriteProfileData(HAB hab, PSZ pszAppName, PSZ pszKeyName,
+                                    PVOID pValue, USHORT cbValue);
+
 #ifdef __cplusplus
 }
 #endif

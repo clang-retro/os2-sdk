@@ -65,7 +65,7 @@ case $bits in
     -DCMAKE_C_COMPILER_TARGET=i386-pc-os2 \
     -DCMAKE_CXX_COMPILER_TARGET=i386-pc-os2 \
     -DCMAKE_ASM_COMPILER_TARGET=i386-pc-os2 \
-    -DCMAKE_C_FLAGS="-march=i386" -DCMAKE_ASM_FLAGS="-march=i386" \
+    -DCMAKE_C_FLAGS="-march=i386 --sysroot=$out" -DCMAKE_ASM_FLAGS="-march=i386" \
     -DCMAKE_AR="$BIN/llvm-ar" -DCMAKE_RANLIB="$BIN/llvm-ranlib" \
     -DCMAKE_NM="$BIN/llvm-nm" \
     -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
@@ -82,7 +82,15 @@ case $bits in
   # that links them with -Wl,@opengl.lnk. An import comes before a
   # library, so a program that links softgl must not have them.
   gl='OPENGL|GLUT|LIBAUX|LIBTK'
-  grep -vE "^# ($gl)\$| ($gl)\." "$here/lib/os2-32.lnk" > "$out/lib/os2.lnk"
+  # The C library comes after the imports. Thus an import with the name
+  # of a C library function would replace it: TCPIP32.DLL exports mktime
+  # and gettimeofday. os2.lnk does not have these imports.
+  "$BIN/llvm-nm" -g --defined-only "$out/lib/libc.a" "$out/lib/libm.a" |
+    awk 'NF == 3 { print $3 }' | sort -u > "$WORK/libc-names"
+  grep -vE "^# ($gl)\$| ($gl)\." "$here/lib/os2-32.lnk" |
+    awk 'NR == FNR { libc[$1] = 1; next }
+         !($1 == "import" && ($2 in libc))' "$WORK/libc-names" - \
+    > "$out/lib/os2.lnk"
   { echo "# Imports of OPENGL.DLL, GLUT.DLL, LIBAUX.DLL and LIBTK.DLL."
     echo "# Link them with -Wl,@opengl.lnk; not with softgl."
     grep -E " ($gl)\." "$here/lib/os2-32.lnk"; } > "$out/lib/opengl.lnk"

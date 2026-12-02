@@ -1224,6 +1224,144 @@ HWND    APIENTRY WinQueryClipbrdOwner(HAB hab, BOOL fLock);
 BOOL  APIENTRY WinSetClipbrdViewer(HAB hab, HWND hwndNewClipViewer);
 HWND    APIENTRY WinQueryClipbrdViewer(HAB hab, BOOL fLock);
 
+/* ---- Atom tables --------------------------------------------------- */
+
+HATOMTBL APIENTRY WinCreateAtomTable(USHORT cbInitial, USHORT cBuckets);
+HATOMTBL APIENTRY WinDestroyAtomTable(HATOMTBL hAtomTbl);
+HATOMTBL APIENTRY WinQuerySystemAtomTable(VOID);
+ATOM     APIENTRY WinAddAtom(HATOMTBL hAtomTbl, PSZ pszAtomName);
+ATOM     APIENTRY WinFindAtom(HATOMTBL hAtomTbl, PSZ pszAtomName);
+ATOM     APIENTRY WinDeleteAtom(HATOMTBL hAtomTbl, ATOM atom);
+USHORT   APIENTRY WinQueryAtomUsage(HATOMTBL hAtomTbl, ATOM atom);
+USHORT   APIENTRY WinQueryAtomLength(HATOMTBL hAtomTbl, ATOM atom);
+USHORT   APIENTRY WinQueryAtomName(HATOMTBL hAtomTbl, ATOM atom,
+                                   PSZ pchBuffer, USHORT cchBufferMax);
+
+/* ---- Heaps --------------------------------------------------------- */
+
+typedef BYTE NEAR *NPBYTE;
+
+#define HM_MOVEABLE   0x0001
+#define HM_VALIDSIZE  0x0002
+
+HHEAP  APIENTRY WinCreateHeap(SEL selHeapBase, USHORT cbHeap, USHORT cbGrow,
+                              USHORT chMinDed, USHORT cbMaxDed,
+                              USHORT fOptions);
+HHEAP  APIENTRY WinDestroyHeap(HHEAP hHeap);
+USHORT APIENTRY WinAvailMem(HHEAP hHeap, BOOL fCompact, USHORT cbMinFree);
+NPBYTE APIENTRY WinAllocMem(HHEAP hHeap, USHORT cb);
+NPBYTE APIENTRY WinReallocMem(HHEAP hHeap, NPBYTE npMem, USHORT cbOld,
+                              USHORT cbNew);
+NPBYTE APIENTRY WinFreeMem(HHEAP hHeap, NPBYTE npMem, USHORT cbMem);
+PVOID  APIENTRY WinLockHeap(HHEAP hHeap);
+
+/* ---- Code pages and strings ---------------------------------------- */
+
+BOOL   APIENTRY WinSetCp(HMQ hmq, USHORT idCodePage);
+USHORT APIENTRY WinQueryCp(HMQ hmq);
+USHORT APIENTRY WinQueryCpList(HAB hab, USHORT ccpMax, PUSHORT prgcp);
+BOOL   APIENTRY WinCpTranslateString(HAB hab, USHORT cpSrc, PSZ pszSrc,
+                                     USHORT cpDst, USHORT cchDestMax,
+                                     PSZ pchDest);
+UCHAR  APIENTRY WinCpTranslateChar(HAB hab, USHORT cpSrc, UCHAR chSrc,
+                                   USHORT cpDst);
+
+#define WCS_ERROR 0
+#define WCS_EQ    1
+#define WCS_LT    2
+#define WCS_GT    3
+
+USHORT APIENTRY WinCompareStrings(HAB hab, USHORT idcp, USHORT idcc,
+                                  PSZ psz1, PSZ psz2, USHORT reserved);
+USHORT APIENTRY WinUpper(HAB hab, USHORT idcp, USHORT idcc, PSZ psz);
+USHORT APIENTRY WinUpperChar(HAB hab, USHORT idcp, USHORT idcc, USHORT c);
+PSZ    APIENTRY WinNextChar(HAB hab, USHORT idcp, USHORT idcc, PSZ psz);
+PSZ    APIENTRY WinPrevChar(HAB hab, USHORT idcp, USHORT idcc,
+                            PSZ pszStart, PSZ psz);
+
+/* ---- Errors and the version ---------------------------------------- */
+
+typedef struct _ERRINFO {
+    USHORT  cbFixedErrInfo;
+    ERRORID idError;
+    USHORT  cDetailLevel;
+    USHORT  offaoffszMsg;
+    USHORT  offBinaryData;
+} ERRINFO, FAR *PERRINFO;
+
+PERRINFO APIENTRY WinGetErrorInfo(HAB hab);
+BOOL     APIENTRY WinFreeErrorInfo(PERRINFO perrinfo);
+ULONG    APIENTRY WinQueryVersion(HAB hab);
+
+/* ---- Hooks --------------------------------------------------------- */
+
+#define HMQ_CURRENT ((HMQ)1)
+
+#define HK_SENDMSG        0
+#define HK_INPUT          1
+#define HK_MSGFILTER      2
+#define HK_JOURNALRECORD  3
+#define HK_JOURNALPLAYBACK 4
+#define HK_HELP           5
+
+BOOL APIENTRY WinSetHook(HAB hab, HMQ hmq, SHORT iHook, PFN pfnHook,
+                         HMODULE hmod);
+BOOL APIENTRY WinReleaseHook(HAB hab, HMQ hmq, SHORT iHook, PFN pfnHook,
+                             HMODULE hmod);
+BOOL APIENTRY WinCallMsgFilter(HAB hab, PQMSG pqmsg, USHORT msgf);
+
+/* ---- Windows, painting and the queue ------------------------------- */
+
+BOOL  APIENTRY WinEnableWindowUpdate(HWND hwnd, BOOL fEnable);
+SHORT APIENTRY WinMultWindowFromIDs(HWND hwndParent, PHWND prghwnd,
+                                    USHORT idFirst, USHORT idLast);
+HDC   APIENTRY WinOpenWindowDC(HWND hwnd);
+HDC   APIENTRY WinQueryWindowDC(HWND hwnd);
+HWND  APIENTRY WinWindowFromDC(HDC hdc);
+HPS   APIENTRY WinGetScreenPS(HWND hwndDesktop);
+BOOL  APIENTRY WinValidateRegion(HWND hwnd, HRGN hrgn, BOOL fIncludeChildren);
+SHORT APIENTRY WinQueryUpdateRegion(HWND hwnd, HRGN hrgn);
+SHORT APIENTRY WinExcludeUpdateRegion(HPS hps, HWND hwnd);
+BOOL  APIENTRY WinLockVisRegions(HWND hwndDesktop, BOOL fLock);
+BOOL  APIENTRY WinIsWindowShowing(HWND hwnd);
+BOOL  APIENTRY WinSetSysModalWindow(HWND hwndDesktop, HWND hwnd);
+HWND  APIENTRY WinQuerySysModalWindow(HWND hwndDesktop);
+BOOL  APIENTRY WinIsThreadActive(HAB hab);
+BOOL  APIENTRY WinShowTrackRect(HWND hwnd, BOOL fShow);
+BOOL  APIENTRY WinGetMaxPosition(HWND hwnd, PSWP pswp);
+HPOINTER APIENTRY WinCreatePointer(HWND hwndDesktop, HBITMAP hbmPointer,
+                                   BOOL fPointer, SHORT xHotspot,
+                                   SHORT yHotspot);
+HBITMAP  APIENTRY WinGetSysBitmap(HWND hwndDesktop, USHORT ibm);
+USHORT   APIENTRY WinCopyAccelTable(HACCEL haccel, PACCELTABLE pAccelTable,
+                                    USHORT cbCopyMax);
+
+#define MSGI_MOUSE      0x0001
+#define MSGI_KEY        0x0002
+#define MSGI_OTHER      0x0004
+#define MSGI_ALL        0x0007
+#define SMI_NOINTEREST  0x0001
+#define SMI_INTEREST    0x0002
+#define SMI_RESET       0x0004
+#define SMI_AUTODISPATCH 0x0008
+
+BOOL APIENTRY WinSetMsgInterest(HWND hwnd, USHORT msgClass, SHORT control);
+BOOL APIENTRY WinSetClassMsgInterest(HAB hab, PSZ pszClassName,
+                                     USHORT msgClass, SHORT control);
+BOOL APIENTRY WinQuerySendMsg(HAB hab, HMQ hmqSender, HMQ hmqReceiver,
+                              PQMSG pqmsg);
+BOOL APIENTRY WinReplyMsg(HAB hab, HMQ hmqSender, HMQ hmqReceiver,
+                          MRESULT mresult);
+
+/* ---- Libraries of window procedures -------------------------------- */
+
+typedef LHANDLE HLIB, FAR *PHLIB;
+
+HLIB  APIENTRY WinLoadLibrary(HAB hab, PSZ pszLibName);
+BOOL  APIENTRY WinDeleteLibrary(HAB hab, HLIB libhandle);
+PFNWP APIENTRY WinLoadProcedure(HAB hab, HLIB libhandle, PSZ pszProcName);
+BOOL  APIENTRY WinDeleteProcedure(HAB hab, PFNWP wndproc);
+
 #ifdef __cplusplus
 }
 #endif

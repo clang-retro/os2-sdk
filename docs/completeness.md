@@ -1,6 +1,6 @@
 # Completeness
 
-The SDK is **43%** complete. This page tells how we measure this number,
+The SDK is **58%** complete. This page tells how we measure this number,
 and gives the number for each area of the API.
 
 ## The reference
@@ -22,7 +22,8 @@ header declares it.
 2. An entry point is "declared" when a header in `include/os21x` (16-bit)
    or `include/os2v2` (32-bit) declares a function with the same name.
    The headers in subdirectories, such as `GL/`, are included.
-   A declaration is an `APIENTRY`, `GLAPIENTRY` or `EXPENTRY` function,
+   A declaration is an `APIENTRY`, `GLAPIENTRY`, `EXPENTRY` or `_System`
+   (the TCP/IP headers) function,
    or an inline function of `bsesub.h`.
 3. The comparison ignores the case of letters, because the 16-bit names
    are upper case (`VIOWRTTTY`). The 32-bit list gives the 16-bit Vio, Kbd
@@ -58,20 +59,20 @@ The script puts each DLL into one area. The `AREAS` list of
 <!-- completeness:begin -->
 | Area | Target | Entry points | Declared | Completeness |
 | --- | --- | ---: | ---: | ---: |
-| Control Program (Dos) | 16-bit (OS/2 1.x) | 258 | 99 | 38% |
-| Video, keyboard, mouse (Vio, Kbd, Mou) | 16-bit (OS/2 1.x) | 130 | 31 | 23% |
-| PM windows and shell (Win, Prf, Drg, Hlp) | 16-bit (OS/2 1.x) | 398 | 166 | 41% |
+| Control Program (Dos) | 16-bit (OS/2 1.x) | 258 | 177 | 68% |
+| Video, keyboard, mouse (Vio, Kbd, Mou) | 16-bit (OS/2 1.x) | 130 | 100 | 76% |
+| PM windows and shell (Win, Prf, Drg, Hlp) | 16-bit (OS/2 1.x) | 398 | 232 | 58% |
 | PM graphics and printing (Gpi, Spl, Dev) | 16-bit (OS/2 1.x) | 271 | 79 | 29% |
-| **All areas** | **16-bit (OS/2 1.x)** | **1057** | **375** | **35%** |
+| **All areas** | **16-bit (OS/2 1.x)** | **1057** | **588** | **55%** |
 | Control Program (Dos) | 32-bit (OS/2 2.x to 4.5) | 231 | 200 | 86% |
 | Video, keyboard, mouse (Vio, Kbd, Mou) | 32-bit (OS/2 2.x to 4.5) | 110 | 43 | 39% |
 | PM windows and shell (Win, Prf, Drg, Hlp) | 32-bit (OS/2 2.x to 4.5) | 360 | 263 | 73% |
 | PM graphics and printing (Gpi, Spl, Dev) | 32-bit (OS/2 2.x to 4.5) | 341 | 243 | 71% |
-| Workplace Shell (Wp, Som) | 32-bit (OS/2 2.x to 4.5) | 328 | 0 | 0% |
-| Multimedia (MMIO, MCI, DIVE) | 32-bit (OS/2 2.x to 4.5) | 192 | 0 | 0% |
-| TCP/IP | 32-bit (OS/2 2.x to 4.5) | 183 | 0 | 0% |
+| Workplace Shell (Wp, Som) | 32-bit (OS/2 2.x to 4.5) | 328 | 28 | 8% |
+| Multimedia (MMIO, MCI, DIVE) | 32-bit (OS/2 2.x to 4.5) | 192 | 53 | 27% |
+| TCP/IP | 32-bit (OS/2 2.x to 4.5) | 183 | 135 | 73% |
 | OpenGL | 32-bit (OS/2 2.x to 4.5) | 591 | 405 | 68% |
-| Unicode and REXX | 32-bit (OS/2 2.x to 4.5) | 124 | 0 | 0% |
-| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **1154** | **46%** |
-| **All areas** | **Both** | **3517** | **1529** | **43%** |
+| Unicode and REXX | 32-bit (OS/2 2.x to 4.5) | 124 | 116 | 93% |
+| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **1486** | **60%** |
+| **All areas** | **Both** | **3517** | **2074** | **58%** |
 <!-- completeness:end -->

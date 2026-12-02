@@ -5,7 +5,8 @@
  * (bsedos.h), video, keyboard and mouse (bsesub.h), the error codes
  * (bseerr.h) and, unless INCL_NOPMAPI is defined, the Presentation Manager
  * of OS/2 1.1 and later: windows, menus, dialogs and controls (pmwin.h),
- * graphics (pmgpi.h), and the task list and profiles (pmshl.h).
+ * graphics (pmgpi.h), the task list and profiles (pmshl.h), and Advanced
+ * VIO (pmavio.h).
  */
 #ifndef __OS2_H
 #define __OS2_H
@@ -22,6 +23,7 @@
 #include <pmwin.h>
 #include <pmgpi.h>
 #include <pmshl.h>
+#include <pmavio.h>
 #endif
 
 #endif /* __OS2_H */

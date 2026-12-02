@@ -246,14 +246,14 @@ static __inline__ USHORT VioReadCellStr(PCH pchCellStr, PUSHORT pcb, USHORT usRo
 {
     extern const char __os2_stub_VIO16READCELLSTR[];
     struct { USHORT hvio; USHORT usColumn; USHORT usRow; ULONG pcb; ULONG pchCellStr; } __attribute__((packed)) a = { hvio, usColumn, usRow, (ULONG)pcb, (ULONG)pchCellStr };
-    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pcb), 2, 1 }, { __builtin_offsetof(__typeof__(a), pchCellStr), (pcb ? *pcb : 0), 1 } };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pcb), 2, 1 }, { __builtin_offsetof(__typeof__(a), pchCellStr), (unsigned short)(pcb ? *pcb : 0), 1 } };
     return (USHORT)__os2_call16(__os2_stub_VIO16READCELLSTR, &a, sizeof a, b, 2);
 }
 static __inline__ USHORT VioReadCharStr(PCH pch, PUSHORT pcb, USHORT usRow, USHORT usColumn, HVIO hvio)
 {
     extern const char __os2_stub_VIO16READCHARSTR[];
     struct { USHORT hvio; USHORT usColumn; USHORT usRow; ULONG pcb; ULONG pch; } __attribute__((packed)) a = { hvio, usColumn, usRow, (ULONG)pcb, (ULONG)pch };
-    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pcb), 2, 1 }, { __builtin_offsetof(__typeof__(a), pch), (pcb ? *pcb : 0), 1 } };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pcb), 2, 1 }, { __builtin_offsetof(__typeof__(a), pch), (unsigned short)(pcb ? *pcb : 0), 1 } };
     return (USHORT)__os2_call16(__os2_stub_VIO16READCHARSTR, &a, sizeof a, b, 2);
 }
 static __inline__ USHORT VioGetCp(USHORT usReserved, PUSHORT pIdCodePage, HVIO hvio)
@@ -302,7 +302,7 @@ static __inline__ USHORT KbdStringIn(PCH pch, PSTRINGINBUF pchIn, USHORT fsWait,
 {
     extern const char __os2_stub_KBD16STRINGIN[];
     struct { USHORT hkbd; USHORT fsWait; ULONG pchIn; ULONG pch; } __attribute__((packed)) a = { hkbd, fsWait, (ULONG)pchIn, (ULONG)pch };
-    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pchIn), sizeof(STRINGINBUF), 1 }, { __builtin_offsetof(__typeof__(a), pch), (pchIn ? pchIn->cb : 0), 1 } };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pchIn), sizeof(STRINGINBUF), 1 }, { __builtin_offsetof(__typeof__(a), pch), (unsigned short)(pchIn ? pchIn->cb : 0), 1 } };
     return (USHORT)__os2_call16(__os2_stub_KBD16STRINGIN, &a, sizeof a, b, 2);
 }
 static __inline__ USHORT KbdFlushBuffer(HKBD hkbd)
@@ -331,7 +331,7 @@ static __inline__ USHORT MouOpen(PCSZ pszDvrName, PHMOU phmou)
 {
     extern const char __os2_stub_MOU16OPEN[];
     struct { ULONG phmou; ULONG pszDvrName; } __attribute__((packed)) a = { (ULONG)phmou, (ULONG)pszDvrName };
-    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), phmou), 2, 1 }, { __builtin_offsetof(__typeof__(a), pszDvrName), (pszDvrName ? __os2_strsize(pszDvrName) : 0), 0 } };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), phmou), 2, 1 }, { __builtin_offsetof(__typeof__(a), pszDvrName), (unsigned short)(pszDvrName ? __os2_strsize(pszDvrName) : 0), 0 } };
     return (USHORT)__os2_call16(__os2_stub_MOU16OPEN, &a, sizeof a, b, 2);
 }
 static __inline__ USHORT MouClose(HMOU hmou)
