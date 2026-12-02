@@ -14,6 +14,7 @@
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include <GL/glext.h>
+#include <GL/pgl.h>
 
 SIZE(CONTEXTRECORD, 176);
 SIZE(EXCEPTIONREPORTRECORD, 36);
@@ -52,6 +53,7 @@ SIZE(MATRIXLF, 36);
 SIZE(RGNRECT, 16);
 SIZE(KERNINGPAIRS, 8);
 SIZE(HCINFO, 68);
+SIZE(VISUALCONFIG, 84);
 SIZE(VIOMODEINFO, 14); /* the 16-bit structures of bsesub.h */
 SIZE(KBDKEYINFO, 10);
 SIZE(MOUEVENTINFO, 10);

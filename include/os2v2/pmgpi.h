@@ -2,8 +2,9 @@
  * pmgpi.h - the Graphics Programming Interface of the 32-bit Presentation
  * Manager (PMGPI), for clang-retro (i386-pc-os2): presentation spaces,
  * colors and mixes, lines, arcs, areas and paths, text and fonts,
- * bitmaps, and device contexts (DevOpenDC). Not yet: segments, metafiles,
- * regions beyond their handles, palettes, transforms and printing.
+ * bitmaps, regions and clipping, transforms, palettes, metafiles,
+ * retained segments, and device contexts (DevOpenDC, DevEscape). Not
+ * yet: the spooler (PMSPL).
  *
  * Copyright (C) clang-retro contributors.
  * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception

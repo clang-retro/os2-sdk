@@ -64,6 +64,34 @@ python3 tools/os2rc.py app.rc app16.exe   # a 16-bit program: os21x headers
 `-r` compiles to a `.res` file only, which a later run binds (`-16 -r`
 for a 16-bit program, whose `.rc` sees the `os21x` headers).
 
+**OpenGL.** The headers are in `GL/`: `gl.h`, `glu.h` and `glext.h`
+(copies of the softgl headers), and `pgl.h` (OpenGL in PM windows). There
+are two ways to get the functions:
+
+- Link softgl (clang-retro/softgl), a software renderer. `make os2` in
+  softgl makes `libsoftgl-os2.a` (the `pgl` calls) and `libsoftgl.a`
+  (OpenGL 1.5 and GLU 1.3). The program then does not need OPENGL.DLL.
+
+  ```sh
+  clang --target=i386-pc-os2 -mwindows pmcube.c libsoftgl-os2.a libsoftgl.a -o pmcube.exe
+  ```
+
+- Import OPENGL.DLL (OS/2 Warp 4 and later, OpenGL 1.1). Give the import
+  list `opengl.lnk` to the linker:
+
+  ```sh
+  clang --target=i386-pc-os2 -mwindows app.c -Wl,@$SYSROOT/lib/opengl.lnk -o app.exe
+  ```
+
+The driver gives `os2.lnk` to the linker, which has all the DLLs but the
+OpenGL ones. The linker uses an import before it searches a library. Thus
+an OpenGL import in `os2.lnk` would replace the softgl function. Do not
+use `opengl.lnk` and softgl in the same program.
+
+The `pgl.h` of softgl has the layout of `VISUALCONFIG` that softgl uses.
+A program that reads the fields of `VISUALCONFIG` and imports OPENGL.DLL
+can get incorrect values.
+
 The C library is picolibc with an OS/2 layer (`libos/os2`): a file
 descriptor is the OS/2 file handle, and `\n` is written as `\r\n` to the
 console and other devices. Files are binary. Directories are read with

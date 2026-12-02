@@ -4,7 +4,8 @@
 #   build-sysroot.sh 32 OUT    the i386-os2 sysroot (32-bit OS/2 2.x and
 #                              later): include/ (picolibc and the OS/2 API),
 #                              lib/crt0.o, libc.a, libm.a,
-#                              libclang_rt.builtins.a, libos2.a and os2.lnk
+#                              libclang_rt.builtins.a, libos2.a, os2.lnk
+#                              and opengl.lnk
 #   build-sysroot.sh 16 SYSROOT
 #                              the 16-bit OS/2 1.x libraries, into an
 #                              i8086-msdos sysroot that dos-sdk built:
@@ -75,8 +76,16 @@ case $bits in
     { grep -E 'error|FAILED' "$WORK/builtins.log" | head -20; exit 1; }
   cp "$WORK/builtins/lib/os2/libclang_rt.builtins-i386.a" \
      "$out/lib/libclang_rt.builtins.a"
-  cp "$here"/include/os2v2/*.h "$out/include/"
-  cp "$here/lib/os2-32.lnk" "$out/lib/os2.lnk"
+  cp -R "$here/include/os2v2/." "$out/include/"
+  # os2.lnk: every DLL but OpenGL, which the driver gives to the linker.
+  # opengl.lnk: OPENGL.DLL and its helpers (GLUT, aux, tk), for a program
+  # that links them with -Wl,@opengl.lnk. An import comes before a
+  # library, so a program that links softgl must not have them.
+  gl='OPENGL|GLUT|LIBAUX|LIBTK'
+  grep -vE "^# ($gl)\$| ($gl)\." "$here/lib/os2-32.lnk" > "$out/lib/os2.lnk"
+  { echo "# Imports of OPENGL.DLL, GLUT.DLL, LIBAUX.DLL and LIBTK.DLL."
+    echo "# Link them with -Wl,@opengl.lnk; not with softgl."
+    grep -E " ($gl)\." "$here/lib/os2-32.lnk"; } > "$out/lib/opengl.lnk"
   # libos2.a: the thunk into the 16-bit Vio, Kbd and Mou calls (bsesub.h),
   # and a 16-bit stub, an OMF object, for each of them.
   rm -rf "$WORK/libos2" "$out/lib/libos2.a"
