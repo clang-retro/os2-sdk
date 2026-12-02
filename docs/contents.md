@@ -4,7 +4,10 @@
   calls, Vio, Kbd and Mou, the error codes, and the OS/2 1.x Presentation
   Manager: windows, messages, frames, menus, dialogs, the controls, the
   clipboard and pointers (`pmwin.h`), presentation spaces, fonts and
-  bitmaps (`pmgpi.h`), and the switch list and profiles (`pmshl.h`). Every
+  bitmaps (`pmgpi.h`), the switch list and profiles (`pmshl.h`), and
+  Advanced VIO (`pmavio.h`). The Dos calls include queues, named pipes,
+  sessions, signals, timers, device monitors and the code page calls.
+  Every
   function is `__far __pascal` with far pointers, as in the IBM and
   Microsoft toolkits. A 1.x message is a `USHORT` and its coordinates are
   `SHORT`, and the structures are the 1.x ones (`QMSG` is 26 bytes,
@@ -22,6 +25,23 @@
   (`pmstddlg.h`); and the help manager (`pmhelp.h`). `APIENTRY` is the
   C convention, which is what OS/2's `_System` is. The video, keyboard and mouse calls (Vio, Kbd, Mou), which
   are 16-bit on every OS/2, are in `bsesub.h` (see below).
+- `include/os2v2/`, other APIs: each one has its own header, which
+  `os2.h` does not include, except `pmwp.h`.
+  - `pmwp.h`: the Workplace Shell calls of PMWP.DLL (create, find, open,
+    move, copy and destroy objects, object classes, window positions and
+    file icons). `os2.h` includes it.
+  - `os2me.h` (`mmioos2.h`, `mcios2.h`): multimedia file I/O (MMIO.DLL),
+    and the Media Control Interface (MDM.DLL and MCIAPI.DLL).
+  - `dive.h`: the Direct Interface Video Extensions (DIVE.DLL).
+  - `rexxsaa.h`: the REXX interface (REXX.DLL and REXXAPI.DLL).
+  - `unidef.h`, `uconv.h`: the Unicode and locale calls (LIBUNI.DLL) and
+    the code page conversions (UCONV.DLL).
+  - `sys/socket.h`, `sys/uio.h`, `netinet/in.h`, `netinet/tcp.h`,
+    `arpa/inet.h`, `netdb.h`, `resolv.h`, `nerrno.h`: the BSD sockets of
+    TCPIP32.DLL (TCP/IP 4.1 and later). The structures have the 4.4BSD
+    layout. Close a socket with `soclose`. Get the error with
+    `sock_errno`. `arpa/inet.h` replaces the header of the C library.
+  - `ftpapi.h`: the FTP client calls (FTPAPI.DLL).
 - `include/os2v2/GL/`: OpenGL 1.2, GLU 1.3 and the extensions (`gl.h`,
   `glu.h`, `glext.h`), and the `pgl` calls that put OpenGL in PM windows
   (`pgl.h`). These are copies of the headers of softgl
@@ -37,7 +57,10 @@
   linker, which keeps only the imports a program uses. The 32-bit
   sysroot has two parts of `os2-32.lnk`: `os2.lnk`, which the driver
   gives, and `opengl.lnk` (OPENGL, GLUT, LIBAUX and LIBTK), which a
-  program gives itself. They were made by
+  program gives itself. `os2.lnk` does not have the imports that have
+  the name of a C library function (TCPIP32.DLL exports `mktime` and
+  `gettimeofday`). An import comes before a library, thus such an import
+  would replace the C library function. They were made by
   `tools/gen-imports.py` from the DLL export lists in Open Watcom's
   `bld/os2api/lib286` and `lib386` (the names and ordinals only).
 - `tools/`: `gen-imports.py` (above), `check-headers.py`, which checks that

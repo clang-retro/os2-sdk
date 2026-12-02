@@ -31,28 +31,29 @@ typedef int          LocaleItem;
 /* ---- Error codes (ULS_) -------------------------------------------- */
 
 #define ULS_SUCCESS         0
-#define ULS_OTHER           1
-#define ULS_ILLEGALSEQUENCE 2
-#define ULS_MAXFILESPERPROC 3
-#define ULS_MAXFILES        4
-#define ULS_NOOP            5
-#define ULS_TOOMANYKBD      6
-#define ULS_KBDNOTFOUND     7
-#define ULS_BADHANDLE       8
-#define ULS_NODEAD          9
-#define ULS_NOSCAN          10
-#define ULS_INVALIDSCAN     11
-#define ULS_NOTIMPLEMENTED  12
-#define ULS_NOMEMORY        13
-#define ULS_INVALID         14
-#define ULS_BADOBJECT       15
-#define ULS_NOTOKEN         16
-#define ULS_NOMATCH         17
-#define ULS_BUFFERFULL      18
-#define ULS_RANGE           19
-#define ULS_UNSUPPORTED     20
-#define ULS_BADATTR         21
-#define ULS_VERSION         22
+#define ULS_API_ERROR_BASE  0x00020400
+#define ULS_OTHER            (ULS_API_ERROR_BASE + 1)
+#define ULS_ILLEGALSEQUENCE  (ULS_API_ERROR_BASE + 2)
+#define ULS_MAXFILESPERPROC  (ULS_API_ERROR_BASE + 3)
+#define ULS_MAXFILES         (ULS_API_ERROR_BASE + 4)
+#define ULS_NOOP             (ULS_API_ERROR_BASE + 5)
+#define ULS_TOOMANYKBD       (ULS_API_ERROR_BASE + 6)
+#define ULS_KBDNOTFOUND      (ULS_API_ERROR_BASE + 7)
+#define ULS_BADHANDLE        (ULS_API_ERROR_BASE + 8)
+#define ULS_NODEAD           (ULS_API_ERROR_BASE + 9)
+#define ULS_NOSCAN           (ULS_API_ERROR_BASE + 10)
+#define ULS_INVALIDSCAN      (ULS_API_ERROR_BASE + 11)
+#define ULS_NOTIMPLEMENTED   (ULS_API_ERROR_BASE + 12)
+#define ULS_NOMEMORY         (ULS_API_ERROR_BASE + 13)
+#define ULS_INVALID          (ULS_API_ERROR_BASE + 14)
+#define ULS_BADOBJECT        (ULS_API_ERROR_BASE + 15)
+#define ULS_NOTOKEN          (ULS_API_ERROR_BASE + 16)
+#define ULS_NOMATCH          (ULS_API_ERROR_BASE + 17)
+#define ULS_BUFFERFULL       (ULS_API_ERROR_BASE + 18)
+#define ULS_RANGE            (ULS_API_ERROR_BASE + 19)
+#define ULS_UNSUPPORTED      (ULS_API_ERROR_BASE + 20)
+#define ULS_BADATTR          (ULS_API_ERROR_BASE + 21)
+#define ULS_VERSION          (ULS_API_ERROR_BASE + 22)
 
 /* ---- Locale objects ------------------------------------------------ */
 
