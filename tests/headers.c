@@ -11,6 +11,9 @@
 #define SIZE(t, n) _Static_assert(sizeof(t) == (n), "sizeof(" #t ")")
 #ifdef __32BIT__
 #include <bsedev.h>
+#include <GL/gl.h>
+#include <GL/glu.h>
+#include <GL/glext.h>
 
 SIZE(CONTEXTRECORD, 176);
 SIZE(EXCEPTIONREPORTRECORD, 36);

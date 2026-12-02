@@ -8,8 +8,9 @@
 The reference is the list of entry points of the OS/2 system DLLs, which
 is lib/os2-16.lnk (OS/2 1.x) and lib/os2-32.lnk (OS/2 2.x to 4.5). The
 SDK imports every one of them. An entry point is "done" when a header of
-include/os21x (16-bit) or include/os2v2 (32-bit) declares a function of
-that name. The completeness is the number of done entry points, divided by
+include/os21x (16-bit) or include/os2v2 (32-bit), or a subdirectory such
+as GL/, declares a function of that name. The completeness is the number
+of done entry points, divided by
 the number of entry points, for the two targets together.
 
 Copyright (C) clang-retro contributors.
@@ -46,10 +47,12 @@ AREAS = [
 ]
 OTHER = "Other"
 
-# A declaration: "TYPE APIENTRY Name(" or, in the bsesub.h of the 32-bit
+# A declaration: "TYPE APIENTRY Name(" (the type can be a pointer, and
+# GLAPIENTRY is the same as APIENTRY) or, in the bsesub.h of the 32-bit
 # headers, "static __inline__ TYPE Name(". Typedefs are skipped.
 DECL = re.compile(
-    r"^(?!\s*typedef)[^#/*\n]*\b(?:APIENTRY|EXPENTRY)\s+(\w+)\s*\("
+    r"^(?!\s*(?:typedef|#|/\*|\*))[^\n]*?\b(?:GLAPIENTRY|APIENTRY|EXPENTRY)\s+"
+    r"(\w+)\s*\("
     r"|^static\s+__inline__\s+[\w\s\*]+?\b(\w+)\s*\(", re.M)
 
 
@@ -77,14 +80,18 @@ def imports(lnk):
 
 
 def declared(incdir):
-    """Return the keys of the functions that the headers declare."""
+    """Return the keys of the functions that the headers declare.
+
+    The search includes the subdirectories, such as GL/.
+    """
     found = set()
-    d = os.path.join(ROOT, "include", incdir)
-    for name in sorted(os.listdir(d)):
-        if name.endswith(".h"):
-            with open(os.path.join(d, name)) as f:
-                for m in DECL.finditer(f.read()):
-                    found.add(key(m.group(1) or m.group(2)))
+    top = os.path.join(ROOT, "include", incdir)
+    for d, _, names in sorted(os.walk(top)):
+        for name in sorted(names):
+            if name.endswith(".h"):
+                with open(os.path.join(d, name)) as f:
+                    for m in DECL.finditer(f.read()):
+                        found.add(key(m.group(1) or m.group(2)))
     return found
 
 
