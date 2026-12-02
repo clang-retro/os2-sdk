@@ -73,6 +73,39 @@ CALLS = [
     ("MouFlushQue", [("HMOU", "hmou")]),
     ("MouGetDevStatus", [("PUSHORT", "pfsDevStatus", "2", 1), ("HMOU", "hmou")]),
     ("MouSetDevStatus", [("PUSHORT", "pfsDevStatus", "2", 0), ("HMOU", "hmou")]),
+    ("MouGetNumMickeys", [("PUSHORT", "pcMickeys", "2", 1), ("HMOU", "hmou")]),
+    ("MouGetHotKey", [("PUSHORT", "pfsButtons", "2", 1), ("HMOU", "hmou")]),
+    ("MouSetHotKey", [("PUSHORT", "pfsButtons", "2", 0), ("HMOU", "hmou")]),
+    ("MouGetScaleFact", [("PSCALEFACT", "pmouscFactors", "sizeof(SCALEFACT)", 1), ("HMOU", "hmou")]),
+    ("MouSetScaleFact", [("PSCALEFACT", "pmouscFactors", "sizeof(SCALEFACT)", 0), ("HMOU", "hmou")]),
+    ("MouGetPtrShape", [("PBYTE", "pBuf", "pmoupsInfo->cb", 1),
+                        ("PPTRSHAPE", "pmoupsInfo", "sizeof(PTRSHAPE)", 1), ("HMOU", "hmou")]),
+    ("MouSetPtrShape", [("PBYTE", "pBuf", "pmoupsInfo->cb", 0),
+                        ("PPTRSHAPE", "pmoupsInfo", "sizeof(PTRSHAPE)", 0), ("HMOU", "hmou")]),
+    ("MouSynch", [(W, "fWait")]),
+    ("MouInitReal", [("PCSZ", "pszDvrName", "__os2_strsize(pszDvrName)", 0)]),
+    # More video
+    ("VioPopUp", [("PUSHORT", "pfWait", "2", 0), ("HVIO", "hvio")]),
+    ("VioEndPopUp", [("HVIO", "hvio")]),
+    ("VioPrtSc", [("HVIO", "hvio")]),
+    ("VioPrtScToggle", [("HVIO", "hvio")]),
+    ("VioScrLock", [(W, "fWait"), ("PUCHAR", "pfNotLocked", "1", 1), ("HVIO", "hvio")]),
+    ("VioScrUnLock", [("HVIO", "hvio")]),
+    ("VioSavRedrawWait", [(W, "usRedrawInd"), ("PUSHORT", "pusNotifyType", "2", 1), (W, "usReserved")]),
+    ("VioSavRedrawUndo", [(W, "usOwnerInd"), (W, "usKillInd"), (W, "usReserved")]),
+    ("VioModeWait", [(W, "usReqType"), ("PUSHORT", "pusNotifyType", "2", 1), (W, "usReserved")]),
+    ("VioModeUndo", [(W, "usOwnerInd"), (W, "usKillInd"), (W, "usReserved")]),
+    ("VioGetConfig", [(W, "usConfigId"), ("PVIOCONFIGINFO", "pvioin", "pvioin->cb", 1), ("HVIO", "hvio")]),
+    ("VioCheckCharType", [("PUSHORT", "pType", "2", 1), (W, "usRow"), (W, "usColumn"), ("HVIO", "hvio")]),
+    # More keyboard
+    ("KbdOpen", [("PHKBD", "phkbd", "2", 1)]),
+    ("KbdClose", [("HKBD", "hkbd")]),
+    ("KbdGetFocus", [(W, "fWait"), ("HKBD", "hkbd")]),
+    ("KbdFreeFocus", [("HKBD", "hkbd")]),
+    ("KbdSynch", [(W, "fsWait")]),
+    ("KbdSetCp", [(W, "usReserved"), (W, "pidCP"), ("HKBD", "hkbd")]),
+    ("KbdXlate", [("PKBDTRANS", "pkbdtrans", "sizeof(KBDTRANS)", 1), ("HKBD", "hkbd")]),
+    ("KbdGetHWID", [("PKBDHWID", "pkbdhwid", "pkbdhwid->cb", 1), ("HKBD", "hkbd")]),
 ]
 
 HEAD = r'''/*
@@ -123,6 +156,27 @@ typedef struct _VIOCURSORINFO {
     USHORT cx;
     USHORT attr; /* 0xffff hides the cursor */
 } VIOCURSORINFO, *PVIOCURSORINFO;
+typedef struct _VIOCONFIGINFO {
+    USHORT cb; /* set it before VioGetConfig */
+    USHORT adapter;
+    USHORT display;
+    ULONG  cbMemory;
+    USHORT Configuration;
+    USHORT VDHVersion;
+    USHORT Flags;
+    ULONG  HWBufferSize;
+    ULONG  FullSaveSize;
+    ULONG  PartSaveSize;
+    USHORT EMAdaptersOFF;
+    USHORT EMDisplaysOFF;
+} VIOCONFIGINFO, *PVIOCONFIGINFO;
+#define VIO_CONFIG_CURRENT   0
+#define VIO_CONFIG_PRIMARY   1
+#define VIO_CONFIG_SECONDARY 2
+#define VP_NOWAIT      0x0000
+#define VP_WAIT        0x0001
+#define VP_OPAQUE      0x0000
+#define VP_TRANSPARENT 0x0002
 
 /* Keyboard */
 typedef struct _KBDKEYINFO {
@@ -151,6 +205,24 @@ typedef struct _KBDINFO {
 #define KEYBOARD_BINARY_MODE 0x0004
 #define KEYBOARD_ASCII_MODE  0x0008
 #define KBDTRF_FINAL_CHAR_IN 0x40
+typedef struct _KBDTRANS {
+    UCHAR  chChar;
+    UCHAR  chScan;
+    UCHAR  fbStatus;
+    UCHAR  bNlsShift;
+    USHORT fsState;
+    ULONG  time;
+    USHORT fsDD;
+    USHORT fsXlate;
+    USHORT fsShift;
+    USHORT sZero;
+} KBDTRANS, *PKBDTRANS;
+typedef struct _KBDHWID {
+    USHORT cb; /* set it before KbdGetHWID */
+    USHORT idKbd;
+    USHORT usReserved1;
+    USHORT usReserved2;
+} KBDHWID, *PKBDHWID;
 
 /* Mouse */
 typedef struct _MOUEVENTINFO {
@@ -167,6 +239,17 @@ typedef struct _PTRLOC {
     USHORT row;
     USHORT col;
 } PTRLOC, *PPTRLOC;
+typedef struct _PTRSHAPE {
+    USHORT cb; /* the size of the shape buffer */
+    USHORT col;
+    USHORT row;
+    USHORT colHot;
+    USHORT rowHot;
+} PTRSHAPE, *PPTRSHAPE;
+typedef struct _SCALEFACT {
+    USHORT rowScale;
+    USHORT colScale;
+} SCALEFACT, *PSCALEFACT;
 typedef struct _NOPTRRECT {
     USHORT row, col, cRow, cCol;
 } NOPTRRECT, *PNOPTRRECT;

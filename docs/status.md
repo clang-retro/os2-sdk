@@ -2,8 +2,10 @@
 
 - Threads calling into a 16-bit DLL at once: the 16-bit C library is
   built for one thread.
-- The rarer Vio, Kbd and Mou calls from 32-bit code: `bsesub.h` has 39
-  common ones, and a call is added with a line in `tools/gen-bsesub.py`.
+- The rarer Vio, Kbd and Mou calls from 32-bit code: `bsesub.h` has 72
+  calls, and a call is added with a line in `tools/gen-bsesub.py`. The
+  calls that use 16:16 pointers in their data (`VioGetBuf`, `VioGetFont`,
+  `VioGetPhysBuf`) or a 32-bit value (`KbdGetCp`) are not there.
 - Threads and C++ in 16-bit programs.
 - The SOM classes of the Workplace Shell (`WPObject`, `WPFolder` and the
   others) and the SOM runtime. `pmwp.h` has only the `Win` calls of
@@ -14,4 +16,6 @@
 - The multimedia, DIVE, Unicode and TCP/IP headers were written from the
   published interface. They were compiled and linked, but no program has
   used them on OS/2 yet. Thus a constant or a structure can be incorrect.
-- The 16-bit GPI segment, metafile and region calls.
+- The 16-bit GPI calls that were added last (segments, transforms,
+  regions, metafiles and fonts) use the prototypes of OS/2 2.x, with the
+  1.x structures. No PM program has used them on OS/2 1.x yet.

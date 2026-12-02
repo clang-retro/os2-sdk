@@ -441,6 +441,329 @@ LONG    APIENTRY GpiSetBitmapBits(HPS hps, LONG lScanStart, LONG lScans,
 LONG APIENTRY GpiIntersectClipRectangle(HPS hps, PRECTL prclRectangle);
 LONG APIENTRY GpiExcludeClipRectangle(HPS hps, PRECTL prclRectangle);
 
+/* ---- More GPI: segments, transforms, regions, metafiles, fonts ------ */
+
+/* The constants of the calls below. They have the same values as in
+   OS/2 2.x. */
+#define LINEWIDTH_THICK          0x00020000L
+#define BA_INCL                  0L
+#define BA_EXCL                  0x0008L
+#define CHS_UNDERSCORE           0x0200L
+#define CHS_STRIKEOUT            0x0400L
+#define CRGN_OR                  1L
+#define CRGN_COPY                2L
+#define CRGN_XOR                 4L
+#define CRGN_AND                 6L
+#define CRGN_DIFF                7L
+#define RGN_ERROR                0L
+#define RGN_NULL                 1L
+#define RGN_RECT                 2L
+#define RGN_COMPLEX              3L
+#define PRGN_ERROR               0L
+#define PRGN_OUTSIDE             1L
+#define PRGN_INSIDE              2L
+#define RRGN_ERROR               0L
+#define RRGN_OUTSIDE             1L
+#define RRGN_PARTIAL             2L
+#define RRGN_INSIDE              3L
+#define EQRGN_ERROR              0L
+#define EQRGN_NOTEQUAL           1L
+#define EQRGN_EQUAL              2L
+#define RECTDIR_LFRT_TOPBOT      1L
+#define RECTDIR_RTLF_TOPBOT      2L
+#define RECTDIR_LFRT_BOTTOP      3L
+#define RECTDIR_RTLF_BOTTOP      4L
+#define SCP_ALTERNATE            0L
+#define SCP_WINDING              2L
+#define SCP_AND                  4L
+#define SCP_RESET                0L
+#define SCP_INCL                 0L
+#define SCP_EXCL                 8L
+#define PVIS_ERROR               0L
+#define PVIS_INVISIBLE           1L
+#define PVIS_VISIBLE             2L
+#define RVIS_ERROR               0L
+#define RVIS_INVISIBLE           1L
+#define RVIS_PARTIAL             2L
+#define RVIS_VISIBLE             3L
+#define TRANSFORM_REPLACE        0L
+#define TRANSFORM_ADD            1L
+#define TRANSFORM_PREEMPT        2L
+#define CVTC_WORLD               1L
+#define CVTC_MODEL               2L
+#define CVTC_DEFAULTPAGE         3L
+#define CVTC_PAGE                4L
+#define CVTC_DEVICE              5L
+#define LINEEND_DEFAULT          0L
+#define LINEEND_FLAT             1L
+#define LINEEND_SQUARE           2L
+#define LINEEND_ROUND            3L
+#define LINEJOIN_DEFAULT         0L
+#define LINEJOIN_BEVEL           1L
+#define LINEJOIN_ROUND           2L
+#define LINEJOIN_MITRE           3L
+#define CHDIRN_DEFAULT           0L
+#define CHDIRN_LEFTRIGHT         1L
+#define CHDIRN_TOPBOTTOM         2L
+#define CHDIRN_RIGHTLEFT         3L
+#define CHDIRN_BOTTOMTOP         4L
+#define CM_DEFAULT               0L
+#define CM_MODE1                 1L
+#define CM_MODE2                 2L
+#define CM_MODE3                 3L
+#define AM_ERROR                 (-1L)
+#define AM_PRESERVE              0L
+#define AM_NOPRESERVE            1L
+#define DM_ERROR                 0L
+#define DM_DRAW                  1L
+#define DM_RETAIN                2L
+#define DM_DRAWANDRETAIN         3L
+#define DCTL_ERASE               1L
+#define DCTL_DISPLAY             2L
+#define DCTL_BOUNDARY            3L
+#define DCTL_DYNAMIC             4L
+#define DCTL_CORRELATE           5L
+#define DCTL_ERROR               (-1L)
+#define DCTL_OFF                 0L
+#define DCTL_ON                  1L
+#define ATTR_ERROR               (-1L)
+#define ATTR_DETECTABLE          1L
+#define ATTR_VISIBLE             2L
+#define ATTR_CHAINED             6L
+#define ATTR_DYNAMIC             8L
+#define ATTR_FASTCHAIN           9L
+#define ATTR_PROP_DETECTABLE     10L
+#define ATTR_PROP_VISIBLE        11L
+#define ATTR_OFF                 0L
+#define ATTR_ON                  1L
+#define DEVESC_ERROR             (-1L)
+#define DEVESC_NOTIMPLEMENTED    0L
+#define DEVESC_QUERYESCSUPPORT   0L
+#define DEVESC_STARTDOC          8150L
+#define DEVESC_ENDDOC            8151L
+#define DEVESC_NEXTBAND          8152L
+#define DEVESC_ABORTDOC          8153L
+#define DEVESC_NEWFRAME          16300L
+
+typedef struct _MATRIXLF {
+    FIXED fxM11;
+    FIXED fxM12;
+    LONG  lM13;
+    FIXED fxM21;
+    FIXED fxM22;
+    LONG  lM23;
+    LONG  lM31;
+    LONG  lM32;
+    LONG  lM33;
+} MATRIXLF, FAR *PMATRIXLF;
+
+/* GpiQueryRegionRects: the 1.x structure has USHORT fields */
+typedef struct _RGNRECT {
+    USHORT ircStart;
+    USHORT crc;
+    USHORT crcReturned;
+    USHORT usDirection;
+} RGNRECT, FAR *PRGNRECT;
+
+/* GpiQueryKerningPairs: the 1.x structure has SHORT fields */
+typedef struct _KERNINGPAIRS {
+    SHORT sFirstChar;
+    SHORT sSecondChar;
+    SHORT sKerningAmount;
+} KERNINGPAIRS, FAR *PKERNINGPAIRS;
+
+typedef struct _HCINFO {
+    CHAR szFormname[32];
+    LONG cx;
+    LONG cy;
+    LONG xLeftClip;
+    LONG yBottomClip;
+    LONG xRightClip;
+    LONG yTopClip;
+    LONG xPels;
+    LONG yPels;
+    LONG flAttributes;
+} HCINFO, FAR *PHCINFO;
+
+typedef HRGN FAR *PHRGN;
+typedef CHAR STR16[16];
+typedef STR16 FAR *PSTR16;
+typedef CHAR STR32[32];
+typedef STR32 FAR *PSTR32;
+typedef CHAR STR64[64];
+typedef STR64 FAR *PSTR64;
+
+LONG APIENTRY DevEscape(HDC hdc, LONG lCode, LONG lInCount, PBYTE pbInData,
+                        PLONG plOutCount, PBYTE pbOutData);
+LONG APIENTRY DevQueryHardcopyCaps(HDC hdc, LONG lStartForm, LONG lForms,
+                                   PHCINFO phciHcInfo);
+ULONG APIENTRY GpiQueryPS(HPS hps, PSIZEL psizlSize);
+BOOL APIENTRY GpiSetDrawControl(HPS hps, LONG lControl, LONG lValue);
+LONG APIENTRY GpiQueryDrawControl(HPS hps, LONG lControl);
+BOOL APIENTRY GpiDrawChain(HPS hps);
+BOOL APIENTRY GpiDrawFrom(HPS hps, LONG lFirstSegment, LONG lLastSegment);
+BOOL APIENTRY GpiDrawSegment(HPS hps, LONG lSegment);
+BOOL APIENTRY GpiSetStopDraw(HPS hps, LONG lValue);
+LONG APIENTRY GpiQueryStopDraw(HPS hps);
+BOOL APIENTRY GpiRemoveDynamics(HPS hps, LONG lFirstSegid, LONG lLastSegid);
+BOOL APIENTRY GpiDrawDynamics(HPS hps);
+BOOL APIENTRY GpiSetDrawingMode(HPS hps, LONG lMode);
+LONG APIENTRY GpiQueryDrawingMode(HPS hps);
+BOOL APIENTRY GpiSetTag(HPS hps, LONG lTag);
+BOOL APIENTRY GpiQueryTag(HPS hps, PLONG plTag);
+BOOL APIENTRY GpiResetBoundaryData(HPS hps);
+BOOL APIENTRY GpiQueryBoundaryData(HPS hps, PRECTL prclBoundary);
+BOOL APIENTRY GpiOpenSegment(HPS hps, LONG lSegment);
+BOOL APIENTRY GpiCloseSegment(HPS hps);
+BOOL APIENTRY GpiDeleteSegment(HPS hps, LONG lSegid);
+BOOL APIENTRY GpiDeleteSegments(HPS hps, LONG lFirstSegment, LONG lLastSegment);
+BOOL APIENTRY GpiSetInitialSegmentAttrs(HPS hps, LONG lAttribute, LONG lValue);
+LONG APIENTRY GpiQueryInitialSegmentAttrs(HPS hps, LONG lAttribute);
+BOOL APIENTRY GpiSetSegmentAttrs(HPS hps, LONG lSegid, LONG lAttribute, LONG lValue);
+LONG APIENTRY GpiQuerySegmentAttrs(HPS hps, LONG lSegid, LONG lAttribute);
+BOOL APIENTRY GpiSetEditMode(HPS hps, LONG lMode);
+LONG APIENTRY GpiQueryEditMode(HPS hps);
+BOOL APIENTRY GpiSetElementPointer(HPS hps, LONG lElement);
+LONG APIENTRY GpiQueryElementPointer(HPS hps);
+BOOL APIENTRY GpiOffsetElementPointer(HPS hps, LONG loffset);
+BOOL APIENTRY GpiDeleteElement(HPS hps);
+BOOL APIENTRY GpiDeleteElementRange(HPS hps, LONG lFirstElement, LONG lLastElement);
+BOOL APIENTRY GpiLabel(HPS hps, LONG lLabel);
+BOOL APIENTRY GpiSetElementPointerAtLabel(HPS hps, LONG lLabel);
+BOOL APIENTRY GpiDeleteElementsBetweenLabels(HPS hps, LONG lFirstLabel,
+                                             LONG lLastLabel);
+LONG APIENTRY GpiElement(HPS hps, LONG lType, PCSZ pszDesc, LONG lLength,
+                         PBYTE pbData);
+BOOL APIENTRY GpiBeginElement(HPS hps, LONG lType, PCSZ pszDesc);
+BOOL APIENTRY GpiEndElement(HPS hps);
+BOOL APIENTRY GpiSetSegmentTransformMatrix(HPS hps, LONG lSegid, LONG lCount,
+                                           PMATRIXLF pmatlfArray, LONG lOptions);
+BOOL APIENTRY GpiQuerySegmentTransformMatrix(HPS hps, LONG lSegid, LONG lCount,
+                                             PMATRIXLF pmatlfArray);
+BOOL APIENTRY GpiSetModelTransformMatrix(HPS hps, LONG lCount, PMATRIXLF pmatlfArray,
+                                         LONG lOptions);
+BOOL APIENTRY GpiQueryModelTransformMatrix(HPS hps, LONG lCount,
+                                           PMATRIXLF pmatlfArray);
+BOOL APIENTRY GpiSetDefaultViewMatrix(HPS hps, LONG lCount, PMATRIXLF pmatlfarray,
+                                      LONG lOptions);
+BOOL APIENTRY GpiQueryDefaultViewMatrix(HPS hps, LONG lCount, PMATRIXLF pmatlfArray);
+BOOL APIENTRY GpiSetPageViewport(HPS hps, PRECTL prclViewport);
+BOOL APIENTRY GpiQueryPageViewport(HPS hps, PRECTL prclViewport);
+BOOL APIENTRY GpiSetViewingTransformMatrix(HPS hps, LONG lCount,
+                                           PMATRIXLF pmatlfArray, LONG lOptions);
+BOOL APIENTRY GpiQueryViewingTransformMatrix(HPS hps, LONG lCount,
+                                             PMATRIXLF pmatlfArray);
+BOOL APIENTRY GpiSetGraphicsField(HPS hps, PRECTL prclField);
+BOOL APIENTRY GpiQueryGraphicsField(HPS hps, PRECTL prclField);
+BOOL APIENTRY GpiSetViewingLimits(HPS hps, PRECTL prclLimits);
+BOOL APIENTRY GpiQueryViewingLimits(HPS hps, PRECTL prclLimits);
+BOOL APIENTRY GpiConvert(HPS hps, LONG lSrc, LONG lTarg, LONG lCount,
+                         PPOINTL aptlPoints);
+BOOL APIENTRY GpiSetAttrMode(HPS hps, LONG lMode);
+LONG APIENTRY GpiQueryAttrMode(HPS hps);
+BOOL APIENTRY GpiPop(HPS hps, LONG lCount);
+BOOL APIENTRY GpiQueryColorData(HPS hps, LONG lCount, PLONG alArray);
+LONG APIENTRY GpiQueryLogColorTable(HPS hps, ULONG flOptions, LONG lStart,
+                                    LONG lCount, PLONG alArray);
+LONG APIENTRY GpiQueryRealColors(HPS hps, ULONG flOptions, LONG lStart, LONG lCount,
+                                 PLONG alColors);
+LONG APIENTRY GpiQueryNearestColor(HPS hps, ULONG flOptions, LONG lRgbIn);
+FIXED APIENTRY GpiQueryLineWidth(HPS hps);
+LONG  APIENTRY GpiQueryLineWidthGeom(HPS hps);
+BOOL  APIENTRY GpiSetLineEnd(HPS hps, LONG lLineEnd);
+LONG  APIENTRY GpiQueryLineEnd(HPS hps);
+BOOL  APIENTRY GpiSetLineJoin(HPS hps, LONG lLineJoin);
+LONG  APIENTRY GpiQueryLineJoin(HPS hps);
+LONG APIENTRY GpiPtVisible(HPS hps, PPOINTL pptlPoint);
+LONG APIENTRY GpiRectVisible(HPS hps, PRECTL prclRectangle);
+LONG  APIENTRY GpiPolyFilletSharp(HPS hps, LONG lCount, PPOINTL aptlPoints,
+                                  PFIXED afxPoints);
+BOOL    APIENTRY GpiSetBitmapId(HPS hps, HBITMAP hbm, LONG lLcid);
+HBITMAP APIENTRY GpiQueryBitmapHandle(HPS hps, LONG lLcid);
+BOOL  APIENTRY GpiSetPatternSet(HPS hps, LONG lSet);
+LONG  APIENTRY GpiQueryPatternSet(HPS hps);
+BOOL  APIENTRY GpiSetPatternRefPoint(HPS hps, PPOINTL pptlRefPoint);
+BOOL  APIENTRY GpiQueryPatternRefPoint(HPS hps, PPOINTL pptlRefPoint);
+BOOL  APIENTRY GpiLoadFonts(HAB hab, PCSZ pszFilename);
+BOOL  APIENTRY GpiUnloadFonts(HAB hab, PCSZ pszFilename);
+LONG  APIENTRY GpiQueryNumberSetIds(HPS hps);
+BOOL  APIENTRY GpiQuerySetIds(HPS hps, LONG lCount, PLONG alTypes, PSTR8 aNames,
+                              PLONG allcids);
+LONG  APIENTRY GpiQueryKerningPairs(HPS hps, LONG lCount, PKERNINGPAIRS akrnprData);
+BOOL  APIENTRY GpiQueryWidthTable(HPS hps, LONG lFirstChar, LONG lCount,
+                                  PLONG alData);
+BOOL   APIENTRY GpiSetCp(HPS hps, USHORT usCodePage);
+USHORT APIENTRY GpiQueryCp(HPS hps);
+BOOL APIENTRY DevQueryDeviceNames(HAB hab, PCSZ pszDriverName, PLONG pldn,
+                                  PSTR32 aDeviceName, PSTR64 aDeviceDesc,
+                                  PLONG pldt, PSTR16 aDataType);
+BOOL  APIENTRY GpiQueryDefCharBox(HPS hps, PSIZEL psizlSize);
+BOOL  APIENTRY GpiQueryCharAngle(HPS hps, PGRADIENTL pgradlAngle);
+BOOL  APIENTRY GpiSetCharShear(HPS hps, PPOINTL pptlAngle);
+BOOL  APIENTRY GpiQueryCharShear(HPS hps, PPOINTL pptlShear);
+BOOL  APIENTRY GpiSetCharDirection(HPS hps, LONG lDirection);
+LONG  APIENTRY GpiQueryCharDirection(HPS hps);
+BOOL  APIENTRY GpiSetCharMode(HPS hps, LONG lMode);
+LONG  APIENTRY GpiQueryCharMode(HPS hps);
+BOOL  APIENTRY GpiSetMarkerSet(HPS hps, LONG lSet);
+LONG  APIENTRY GpiQueryMarkerSet(HPS hps);
+LONG  APIENTRY GpiQueryMarker(HPS hps);
+BOOL  APIENTRY GpiSetMarkerBox(HPS hps, PSIZEF psizfxBox);
+BOOL  APIENTRY GpiQueryMarkerBox(HPS hps, PSIZEF psizfxBox);
+BOOL    APIENTRY GpiSetBitmapDimension(HBITMAP hbm, PSIZEL psizlBitmapDimension);
+BOOL    APIENTRY GpiQueryBitmapDimension(HBITMAP hbm, PSIZEL psizlBitmapDimension);
+BOOL    APIENTRY GpiQueryDeviceBitmapFormats(HPS hps, LONG lCount, PLONG alArray);
+HRGN APIENTRY GpiCreateRegion(HPS hps, LONG lCount, PRECTL arclRectangles);
+BOOL APIENTRY GpiSetRegion(HPS hps, HRGN hrgn, LONG lcount, PRECTL arclRectangles);
+BOOL APIENTRY GpiDestroyRegion(HPS hps, HRGN hrgn);
+LONG APIENTRY GpiCombineRegion(HPS hps, HRGN hrgnDest, HRGN hrgnSrc1,
+                               HRGN hrgnSrc2, LONG lMode);
+LONG APIENTRY GpiEqualRegion(HPS hps, HRGN hrgnSrc1, HRGN hrgnSrc2);
+BOOL APIENTRY GpiOffsetRegion(HPS hps, HRGN hrgn, PPOINTL pptlOffset);
+LONG APIENTRY GpiPtInRegion(HPS hps, HRGN hrgn, PPOINTL pptlPoint);
+LONG APIENTRY GpiRectInRegion(HPS hps, HRGN hrgn, PRECTL prclRect);
+LONG APIENTRY GpiQueryRegionBox(HPS hps, HRGN hrgn, PRECTL prclBound);
+BOOL APIENTRY GpiQueryRegionRects(HPS hps, HRGN hrgn, PRECTL prclBound,
+                                  PRGNRECT prgnrcControl, PRECTL prclRect);
+LONG APIENTRY GpiSetClipRegion(HPS hps, HRGN hrgn, PHRGN phrgnOld);
+HRGN APIENTRY GpiQueryClipRegion(HPS hps);
+LONG APIENTRY GpiQueryClipBox(HPS hps, PRECTL prclBound);
+LONG APIENTRY GpiOffsetClipRegion(HPS hps, PPOINTL pptlPoint);
+LONG APIENTRY GpiPaintRegion(HPS hps, HRGN hrgn);
+HMF  APIENTRY GpiLoadMetaFile(HAB hab, PCSZ pszFilename);
+HMF  APIENTRY GpiCopyMetaFile(HMF hmf);
+LONG APIENTRY GpiPlayMetaFile(HPS hps, HMF hmf, LONG lCount1, PLONG alOptarray,
+                              PLONG plSegCount, LONG lCount2, PSZ pszDesc);
+BOOL APIENTRY GpiSaveMetaFile(HMF hmf, PCSZ pszFilename);
+BOOL APIENTRY GpiDeleteMetaFile(HMF hmf);
+BOOL APIENTRY GpiQueryMetaFileBits(HMF hmf, LONG lOffset, LONG lLength,
+                                   PBYTE pbData);
+BOOL APIENTRY GpiSetMetaFileBits(HMF hmf, LONG lOffset, LONG lLength, PBYTE pbBuffer);
+LONG APIENTRY GpiQueryMetaFileLength(HMF hmf);
+BOOL APIENTRY GpiSetClipPath(HPS hps, LONG lPath, LONG lOptions);
+BOOL  APIENTRY GpiQueryCharStringPos(HPS hps, ULONG flOptions, LONG lCount,
+                                     PCH pchString, PLONG alXincrements,
+                                     PPOINTL aptlPositions);
+BOOL  APIENTRY GpiQueryCharStringPosAt(HPS hps, PPOINTL pptlStart, ULONG flOptions,
+                                       LONG lCount, PCH pchString,
+                                       PLONG alXincrements, PPOINTL aptlPositions);
+BOOL APIENTRY GpiSetPS(HPS hps, PSIZEL psizlsize, ULONG flOptions);
+BOOL  APIENTRY GpiLoadPublicFonts(HAB hab, PCSZ pszFilename);
+BOOL  APIENTRY GpiUnloadPublicFonts(HAB hab, PCSZ pszFilename);
+LONG APIENTRY GpiComment(HPS hps, LONG lLength, PBYTE pbData);
+BOOL APIENTRY GpiSetDefTag(HPS hps, LONG lTag);
+BOOL APIENTRY GpiQueryDefTag(HPS hps, PLONG plTag);
+BOOL APIENTRY GpiSetDefViewingLimits(HPS hps, PRECTL prclLimits);
+BOOL APIENTRY GpiQueryDefViewingLimits(HPS hps, PRECTL prclLimits);
+BOOL APIENTRY GpiSetDefArcParams(HPS hps, PARCPARAMS parcpArcParams);
+BOOL APIENTRY GpiQueryDefArcParams(HPS hps, PARCPARAMS parcpArcParams);
+BOOL APIENTRY GpiTranslate(HPS hps, PMATRIXLF pmatlfArray, LONG lOptions,
+                           PPOINTL pptlTranslation);
+BOOL APIENTRY GpiScale(HPS hps, PMATRIXLF pmatlfArray, LONG lOptions,
+                       PFIXED afxScale, PPOINTL pptlCenter);
+BOOL APIENTRY GpiRotate(HPS hps, PMATRIXLF pmatlfArray, LONG lOptions,
+                        FIXED fxAngle, PPOINTL pptlCenter);
+
 #ifdef __cplusplus
 }
 #endif

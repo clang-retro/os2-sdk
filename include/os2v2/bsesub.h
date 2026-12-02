@@ -46,6 +46,27 @@ typedef struct _VIOCURSORINFO {
     USHORT cx;
     USHORT attr; /* 0xffff hides the cursor */
 } VIOCURSORINFO, *PVIOCURSORINFO;
+typedef struct _VIOCONFIGINFO {
+    USHORT cb; /* set it before VioGetConfig */
+    USHORT adapter;
+    USHORT display;
+    ULONG  cbMemory;
+    USHORT Configuration;
+    USHORT VDHVersion;
+    USHORT Flags;
+    ULONG  HWBufferSize;
+    ULONG  FullSaveSize;
+    ULONG  PartSaveSize;
+    USHORT EMAdaptersOFF;
+    USHORT EMDisplaysOFF;
+} VIOCONFIGINFO, *PVIOCONFIGINFO;
+#define VIO_CONFIG_CURRENT   0
+#define VIO_CONFIG_PRIMARY   1
+#define VIO_CONFIG_SECONDARY 2
+#define VP_NOWAIT      0x0000
+#define VP_WAIT        0x0001
+#define VP_OPAQUE      0x0000
+#define VP_TRANSPARENT 0x0002
 
 /* Keyboard */
 typedef struct _KBDKEYINFO {
@@ -74,6 +95,24 @@ typedef struct _KBDINFO {
 #define KEYBOARD_BINARY_MODE 0x0004
 #define KEYBOARD_ASCII_MODE  0x0008
 #define KBDTRF_FINAL_CHAR_IN 0x40
+typedef struct _KBDTRANS {
+    UCHAR  chChar;
+    UCHAR  chScan;
+    UCHAR  fbStatus;
+    UCHAR  bNlsShift;
+    USHORT fsState;
+    ULONG  time;
+    USHORT fsDD;
+    USHORT fsXlate;
+    USHORT fsShift;
+    USHORT sZero;
+} KBDTRANS, *PKBDTRANS;
+typedef struct _KBDHWID {
+    USHORT cb; /* set it before KbdGetHWID */
+    USHORT idKbd;
+    USHORT usReserved1;
+    USHORT usReserved2;
+} KBDHWID, *PKBDHWID;
 
 /* Mouse */
 typedef struct _MOUEVENTINFO {
@@ -90,6 +129,17 @@ typedef struct _PTRLOC {
     USHORT row;
     USHORT col;
 } PTRLOC, *PPTRLOC;
+typedef struct _PTRSHAPE {
+    USHORT cb; /* the size of the shape buffer */
+    USHORT col;
+    USHORT row;
+    USHORT colHot;
+    USHORT rowHot;
+} PTRSHAPE, *PPTRSHAPE;
+typedef struct _SCALEFACT {
+    USHORT rowScale;
+    USHORT colScale;
+} SCALEFACT, *PSCALEFACT;
 typedef struct _NOPTRRECT {
     USHORT row, col, cRow, cCol;
 } NOPTRRECT, *PNOPTRRECT;
@@ -421,6 +471,200 @@ static __inline__ USHORT MouSetDevStatus(PUSHORT pfsDevStatus, HMOU hmou)
     struct { USHORT hmou; ULONG pfsDevStatus; } __attribute__((packed)) a = { hmou, (ULONG)pfsDevStatus };
     const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pfsDevStatus), 2, 0 } };
     return (USHORT)__os2_call16(__os2_stub_MOU16SETDEVSTATUS, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT MouGetNumMickeys(PUSHORT pcMickeys, HMOU hmou)
+{
+    extern const char __os2_stub_MOU16GETNUMMICKEYS[];
+    struct { USHORT hmou; ULONG pcMickeys; } __attribute__((packed)) a = { hmou, (ULONG)pcMickeys };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pcMickeys), 2, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16GETNUMMICKEYS, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT MouGetHotKey(PUSHORT pfsButtons, HMOU hmou)
+{
+    extern const char __os2_stub_MOU16GETHOTKEY[];
+    struct { USHORT hmou; ULONG pfsButtons; } __attribute__((packed)) a = { hmou, (ULONG)pfsButtons };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pfsButtons), 2, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16GETHOTKEY, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT MouSetHotKey(PUSHORT pfsButtons, HMOU hmou)
+{
+    extern const char __os2_stub_MOU16SETHOTKEY[];
+    struct { USHORT hmou; ULONG pfsButtons; } __attribute__((packed)) a = { hmou, (ULONG)pfsButtons };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pfsButtons), 2, 0 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16SETHOTKEY, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT MouGetScaleFact(PSCALEFACT pmouscFactors, HMOU hmou)
+{
+    extern const char __os2_stub_MOU16GETSCALEFACT[];
+    struct { USHORT hmou; ULONG pmouscFactors; } __attribute__((packed)) a = { hmou, (ULONG)pmouscFactors };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pmouscFactors), sizeof(SCALEFACT), 1 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16GETSCALEFACT, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT MouSetScaleFact(PSCALEFACT pmouscFactors, HMOU hmou)
+{
+    extern const char __os2_stub_MOU16SETSCALEFACT[];
+    struct { USHORT hmou; ULONG pmouscFactors; } __attribute__((packed)) a = { hmou, (ULONG)pmouscFactors };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pmouscFactors), sizeof(SCALEFACT), 0 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16SETSCALEFACT, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT MouGetPtrShape(PBYTE pBuf, PPTRSHAPE pmoupsInfo, HMOU hmou)
+{
+    extern const char __os2_stub_MOU16GETPTRSHAPE[];
+    struct { USHORT hmou; ULONG pmoupsInfo; ULONG pBuf; } __attribute__((packed)) a = { hmou, (ULONG)pmoupsInfo, (ULONG)pBuf };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pmoupsInfo), sizeof(PTRSHAPE), 1 }, { __builtin_offsetof(__typeof__(a), pBuf), (unsigned short)(pmoupsInfo ? pmoupsInfo->cb : 0), 1 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16GETPTRSHAPE, &a, sizeof a, b, 2);
+}
+static __inline__ USHORT MouSetPtrShape(PBYTE pBuf, PPTRSHAPE pmoupsInfo, HMOU hmou)
+{
+    extern const char __os2_stub_MOU16SETPTRSHAPE[];
+    struct { USHORT hmou; ULONG pmoupsInfo; ULONG pBuf; } __attribute__((packed)) a = { hmou, (ULONG)pmoupsInfo, (ULONG)pBuf };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pmoupsInfo), sizeof(PTRSHAPE), 0 }, { __builtin_offsetof(__typeof__(a), pBuf), (unsigned short)(pmoupsInfo ? pmoupsInfo->cb : 0), 0 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16SETPTRSHAPE, &a, sizeof a, b, 2);
+}
+static __inline__ USHORT MouSynch(USHORT fWait)
+{
+    extern const char __os2_stub_MOU16SYNCH[];
+    struct { USHORT fWait; } __attribute__((packed)) a = { fWait };
+    return (USHORT)__os2_call16(__os2_stub_MOU16SYNCH, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT MouInitReal(PCSZ pszDvrName)
+{
+    extern const char __os2_stub_MOU16INITREAL[];
+    struct { ULONG pszDvrName; } __attribute__((packed)) a = { (ULONG)pszDvrName };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pszDvrName), (unsigned short)(pszDvrName ? __os2_strsize(pszDvrName) : 0), 0 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16INITREAL, &a, sizeof a, b, 1);
+}
+/* Video */
+static __inline__ USHORT VioPopUp(PUSHORT pfWait, HVIO hvio)
+{
+    extern const char __os2_stub_VIO16POPUP[];
+    struct { USHORT hvio; ULONG pfWait; } __attribute__((packed)) a = { hvio, (ULONG)pfWait };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pfWait), 2, 0 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16POPUP, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT VioEndPopUp(HVIO hvio)
+{
+    extern const char __os2_stub_VIO16ENDPOPUP[];
+    struct { USHORT hvio; } __attribute__((packed)) a = { hvio };
+    return (USHORT)__os2_call16(__os2_stub_VIO16ENDPOPUP, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioPrtSc(HVIO hvio)
+{
+    extern const char __os2_stub_VIO16PRTSC[];
+    struct { USHORT hvio; } __attribute__((packed)) a = { hvio };
+    return (USHORT)__os2_call16(__os2_stub_VIO16PRTSC, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioPrtScToggle(HVIO hvio)
+{
+    extern const char __os2_stub_VIO16PRTSCTOGGLE[];
+    struct { USHORT hvio; } __attribute__((packed)) a = { hvio };
+    return (USHORT)__os2_call16(__os2_stub_VIO16PRTSCTOGGLE, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioScrLock(USHORT fWait, PUCHAR pfNotLocked, HVIO hvio)
+{
+    extern const char __os2_stub_VIO16SCRLOCK[];
+    struct { USHORT hvio; ULONG pfNotLocked; USHORT fWait; } __attribute__((packed)) a = { hvio, (ULONG)pfNotLocked, fWait };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pfNotLocked), 1, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16SCRLOCK, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT VioScrUnLock(HVIO hvio)
+{
+    extern const char __os2_stub_VIO16SCRUNLOCK[];
+    struct { USHORT hvio; } __attribute__((packed)) a = { hvio };
+    return (USHORT)__os2_call16(__os2_stub_VIO16SCRUNLOCK, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioSavRedrawWait(USHORT usRedrawInd, PUSHORT pusNotifyType, USHORT usReserved)
+{
+    extern const char __os2_stub_VIO16SAVREDRAWWAIT[];
+    struct { USHORT usReserved; ULONG pusNotifyType; USHORT usRedrawInd; } __attribute__((packed)) a = { usReserved, (ULONG)pusNotifyType, usRedrawInd };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pusNotifyType), 2, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16SAVREDRAWWAIT, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT VioSavRedrawUndo(USHORT usOwnerInd, USHORT usKillInd, USHORT usReserved)
+{
+    extern const char __os2_stub_VIO16SAVREDRAWUNDO[];
+    struct { USHORT usReserved; USHORT usKillInd; USHORT usOwnerInd; } __attribute__((packed)) a = { usReserved, usKillInd, usOwnerInd };
+    return (USHORT)__os2_call16(__os2_stub_VIO16SAVREDRAWUNDO, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioModeWait(USHORT usReqType, PUSHORT pusNotifyType, USHORT usReserved)
+{
+    extern const char __os2_stub_VIO16MODEWAIT[];
+    struct { USHORT usReserved; ULONG pusNotifyType; USHORT usReqType; } __attribute__((packed)) a = { usReserved, (ULONG)pusNotifyType, usReqType };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pusNotifyType), 2, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16MODEWAIT, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT VioModeUndo(USHORT usOwnerInd, USHORT usKillInd, USHORT usReserved)
+{
+    extern const char __os2_stub_VIO16MODEUNDO[];
+    struct { USHORT usReserved; USHORT usKillInd; USHORT usOwnerInd; } __attribute__((packed)) a = { usReserved, usKillInd, usOwnerInd };
+    return (USHORT)__os2_call16(__os2_stub_VIO16MODEUNDO, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioGetConfig(USHORT usConfigId, PVIOCONFIGINFO pvioin, HVIO hvio)
+{
+    extern const char __os2_stub_VIO16GETCONFIG[];
+    struct { USHORT hvio; ULONG pvioin; USHORT usConfigId; } __attribute__((packed)) a = { hvio, (ULONG)pvioin, usConfigId };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pvioin), (unsigned short)(pvioin ? pvioin->cb : 0), 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16GETCONFIG, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT VioCheckCharType(PUSHORT pType, USHORT usRow, USHORT usColumn, HVIO hvio)
+{
+    extern const char __os2_stub_VIO16CHECKCHARTYPE[];
+    struct { USHORT hvio; USHORT usColumn; USHORT usRow; ULONG pType; } __attribute__((packed)) a = { hvio, usColumn, usRow, (ULONG)pType };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pType), 2, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16CHECKCHARTYPE, &a, sizeof a, b, 1);
+}
+
+/* Keyboard */
+static __inline__ USHORT KbdOpen(PHKBD phkbd)
+{
+    extern const char __os2_stub_KBD16OPEN[];
+    struct { ULONG phkbd; } __attribute__((packed)) a = { (ULONG)phkbd };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), phkbd), 2, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_KBD16OPEN, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT KbdClose(HKBD hkbd)
+{
+    extern const char __os2_stub_KBD16CLOSE[];
+    struct { USHORT hkbd; } __attribute__((packed)) a = { hkbd };
+    return (USHORT)__os2_call16(__os2_stub_KBD16CLOSE, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT KbdGetFocus(USHORT fWait, HKBD hkbd)
+{
+    extern const char __os2_stub_KBD16GETFOCUS[];
+    struct { USHORT hkbd; USHORT fWait; } __attribute__((packed)) a = { hkbd, fWait };
+    return (USHORT)__os2_call16(__os2_stub_KBD16GETFOCUS, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT KbdFreeFocus(HKBD hkbd)
+{
+    extern const char __os2_stub_KBD16FREEFOCUS[];
+    struct { USHORT hkbd; } __attribute__((packed)) a = { hkbd };
+    return (USHORT)__os2_call16(__os2_stub_KBD16FREEFOCUS, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT KbdSynch(USHORT fsWait)
+{
+    extern const char __os2_stub_KBD16SYNCH[];
+    struct { USHORT fsWait; } __attribute__((packed)) a = { fsWait };
+    return (USHORT)__os2_call16(__os2_stub_KBD16SYNCH, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT KbdSetCp(USHORT usReserved, USHORT pidCP, HKBD hkbd)
+{
+    extern const char __os2_stub_KBD16SETCP[];
+    struct { USHORT hkbd; USHORT pidCP; USHORT usReserved; } __attribute__((packed)) a = { hkbd, pidCP, usReserved };
+    return (USHORT)__os2_call16(__os2_stub_KBD16SETCP, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT KbdXlate(PKBDTRANS pkbdtrans, HKBD hkbd)
+{
+    extern const char __os2_stub_KBD16XLATE[];
+    struct { USHORT hkbd; ULONG pkbdtrans; } __attribute__((packed)) a = { hkbd, (ULONG)pkbdtrans };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pkbdtrans), sizeof(KBDTRANS), 1 } };
+    return (USHORT)__os2_call16(__os2_stub_KBD16XLATE, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT KbdGetHWID(PKBDHWID pkbdhwid, HKBD hkbd)
+{
+    extern const char __os2_stub_KBD16GETHWID[];
+    struct { USHORT hkbd; ULONG pkbdhwid; } __attribute__((packed)) a = { hkbd, (ULONG)pkbdhwid };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pkbdhwid), (unsigned short)(pkbdhwid ? pkbdhwid->cb : 0), 1 } };
+    return (USHORT)__os2_call16(__os2_stub_KBD16GETHWID, &a, sizeof a, b, 1);
 }
 
 #ifdef __cplusplus
