@@ -1,6 +1,6 @@
 # Completeness
 
-The SDK is **31%** complete. This page tells how we measure this number,
+The SDK is **42%** complete. This page tells how we measure this number,
 and gives the number for each area of the API.
 
 ## The reference
@@ -21,8 +21,9 @@ header declares it.
 1. Each `import` line of an import list is one entry point.
 2. An entry point is "declared" when a header in `include/os21x` (16-bit)
    or `include/os2v2` (32-bit) declares a function with the same name.
-   A declaration is an `APIENTRY` or `EXPENTRY` function, or an inline
-   function of `bsesub.h`.
+   The headers in subdirectories, such as `GL/`, are included.
+   A declaration is an `APIENTRY`, `GLAPIENTRY` or `EXPENTRY` function,
+   or an inline function of `bsesub.h`.
 3. The comparison ignores the case of letters, because the 16-bit names
    are upper case (`VIOWRTTTY`). The 32-bit list gives the 16-bit Vio, Kbd
    and Mou entry points as `VIO16WRTTTY`. The comparison removes the `16`.
@@ -69,8 +70,8 @@ The script puts each DLL into one area. The `AREAS` list of
 | Workplace Shell (Wp, Som) | 32-bit (OS/2 2.x to 4.5) | 328 | 0 | 0% |
 | Multimedia (MMIO, MCI, DIVE) | 32-bit (OS/2 2.x to 4.5) | 192 | 0 | 0% |
 | TCP/IP | 32-bit (OS/2 2.x to 4.5) | 183 | 0 | 0% |
-| OpenGL | 32-bit (OS/2 2.x to 4.5) | 591 | 0 | 0% |
+| OpenGL | 32-bit (OS/2 2.x to 4.5) | 591 | 387 | 65% |
 | Unicode and REXX | 32-bit (OS/2 2.x to 4.5) | 124 | 0 | 0% |
-| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **749** | **30%** |
-| **All areas** | **Both** | **3517** | **1124** | **31%** |
+| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **1136** | **46%** |
+| **All areas** | **Both** | **3517** | **1511** | **42%** |
 <!-- completeness:end -->
