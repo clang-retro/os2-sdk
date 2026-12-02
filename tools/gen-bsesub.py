@@ -238,7 +238,7 @@ def gen(name, params):
             if size.startswith("*") or "->" in size or "(" in size and not size.startswith("sizeof"):
                 # read through a pointer, which may be NULL
                 ptr = size.lstrip("*").split("->")[0].split("(")[-1].rstrip(")")
-                size = "(%s ? %s : 0)" % (ptr, size)
+                size = "(unsigned short)(%s ? %s : 0)" % (ptr, size)
             bufs.append("{ __builtin_offsetof(__typeof__(a), %s), %s, %d }" % (p[1], size, p[3]))
         out.append("    const struct __os2_buf16 b[] = { %s };" % ", ".join(bufs))
         out.append("    return (USHORT)__os2_call16(%s, &a, sizeof a, b, %d);" % (stub, len(ptrs)))

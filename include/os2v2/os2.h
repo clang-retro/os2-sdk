@@ -7,8 +7,12 @@
  * (bseerr.h), Vio, Kbd and Mou (bsesub.h) and, unless INCL_NOPMAPI is defined, the Presentation
  * Manager: windows, menus, dialogs and controls (pmwin.h), graphics
  * (pmgpi.h), the switch list and profiles (pmshl.h), the file dialog
- * (pmstddlg.h) and the help manager (pmhelp.h). The DosDevIOCtl
- * constants are in bsedev.h, which os2.h does not include.
+ * (pmstddlg.h), the help manager (pmhelp.h) and the Workplace Shell
+ * calls (pmwp.h). The DosDevIOCtl constants are in bsedev.h, which
+ * os2.h does not include. The other APIs have their own headers:
+ * multimedia (os2me.h, dive.h), REXX (rexxsaa.h), Unicode (unidef.h,
+ * uconv.h) and TCP/IP (sys/socket.h, netinet/in.h, arpa/inet.h,
+ * netdb.h, nerrno.h, resolv.h, ftpapi.h).
  *
  * The video, keyboard and mouse calls (Vio, Kbd, Mou), which are 16-bit
  * on every OS/2, are in bsesub.h, as inline functions that call them
@@ -31,6 +35,7 @@
 #include <pmshl.h>
 #include <pmstddlg.h>
 #include <pmhelp.h>
+#include <pmwp.h>
 #endif
 
 #endif /* __OS2_H */

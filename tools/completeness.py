@@ -48,10 +48,11 @@ AREAS = [
 OTHER = "Other"
 
 # A declaration: "TYPE APIENTRY Name(" (the type can be a pointer, and
-# GLAPIENTRY is the same as APIENTRY) or, in the bsesub.h of the 32-bit
+# GLAPIENTRY and _System, which the TCP/IP headers use, are the same as
+# APIENTRY) or, in the bsesub.h of the 32-bit
 # headers, "static __inline__ TYPE Name(". Typedefs are skipped.
 DECL = re.compile(
-    r"^(?!\s*(?:typedef|#|/\*|\*))[^\n]*?\b(?:GLAPIENTRY|APIENTRY|EXPENTRY)\s+"
+    r"^(?!\s*(?:typedef|#|/\*|\*))[^\n]*?\b(?:GLAPIENTRY|APIENTRY|EXPENTRY|_System)\s+"
     r"(\w+)\s*\("
     r"|^static\s+__inline__\s+[\w\s\*]+?\b(\w+)\s*\(", re.M)
 
