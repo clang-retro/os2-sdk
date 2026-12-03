@@ -1473,6 +1473,80 @@ typedef struct _MQINFO {
     PVOID pReserved;
 } MQINFO, *PMQINFO;
 BOOL APIENTRY WinQueryQueueInfo(HMQ hmq, PMQINFO pmqi, ULONG cbCopy);
+
+/* Dynamic data exchange (DDE) */
+#define WM_DDE_FIRST       0x00a0
+#define WM_DDE_INITIATE    0x00a0
+#define WM_DDE_REQUEST     0x00a1
+#define WM_DDE_ACK         0x00a2
+#define WM_DDE_DATA        0x00a3
+#define WM_DDE_ADVISE      0x00a4
+#define WM_DDE_UNADVISE    0x00a5
+#define WM_DDE_POKE        0x00a6
+#define WM_DDE_EXECUTE     0x00a7
+#define WM_DDE_TERMINATE   0x00a8
+#define WM_DDE_INITIATEACK 0x00a9
+#define WM_DDE_LAST        0x00af
+
+/* DDESTRUCT.fsStatus. */
+#define DDE_FACK          0x0001
+#define DDE_FBUSY         0x0002
+#define DDE_FNODATA       0x0004
+#define DDE_FACKREQ       0x0008
+#define DDE_FRESPONSE     0x0010
+#define DDE_NOTPROCESSED  0x0020
+#define DDE_FRESERVED     0x00c0
+#define DDE_FAPPSTATUS    0xff00
+
+/* DDESTRUCT.usFormat: the standard formats. */
+#define DDEFMT_TEXT       0x0001
+
+/* The data of a DDE message (12 bytes). The item name and the data
+   follow the structure, in the same shared memory. */
+typedef struct _DDESTRUCT {
+    ULONG  cbData;
+    USHORT fsStatus;
+    USHORT usFormat;
+    USHORT offszItemName;
+    USHORT offabData;
+} DDESTRUCT, *PDDESTRUCT;
+
+#define DDES_PSZITEMNAME(pddes) \
+    ((PSZ)((PBYTE)(pddes) + (pddes)->offszItemName))
+#define DDES_PABDATA(pddes) \
+    ((PVOID)((PBYTE)(pddes) + (pddes)->offabData))
+
+/* The language of a conversation (24 bytes). */
+typedef struct _CONVCONTEXT {
+    ULONG cb;
+    ULONG fsContext;
+    ULONG idCountry;
+    ULONG usCodepage;
+    ULONG usLangID;
+    ULONG usSubLangID;
+} CONVCONTEXT, *PCONVCONTEXT;
+
+#define DDECTXT_CASESENSITIVE 0x0001
+
+/* The parameter of WM_DDE_INITIATE (16 bytes). */
+typedef struct _DDEINIT {
+    ULONG cb;
+    PSZ   pszAppName;
+    PSZ   pszTopic;
+    ULONG offConvContext;
+} DDEINIT, *PDDEINIT;
+
+/* WinDdePostMsg: flOptions. */
+#define DDEPM_RETRY  0x00000001L
+#define DDEPM_NOFREE 0x00000002L
+
+BOOL    APIENTRY WinDdeInitiate(HWND hwndClient, PCSZ pszAppName,
+                                PCSZ pszTopicName, PCONVCONTEXT pcctxt);
+MRESULT APIENTRY WinDdeRespond(HWND hwndClient, HWND hwndServer,
+                               PCSZ pszAppName, PCSZ pszTopicName,
+                               PCONVCONTEXT pcctxt);
+BOOL    APIENTRY WinDdePostMsg(HWND hwndTo, HWND hwndFrom, ULONG wm,
+                               PDDESTRUCT pddest, ULONG flOptions);
 #define SMI_NOINTEREST     0x0001
 #define SMI_INTEREST       0x0002
 #define SMI_RESET          0x0004

@@ -764,6 +764,84 @@ BOOL APIENTRY GpiScale(HPS hps, PMATRIXLF pmatlfArray, LONG lOptions,
 BOOL APIENTRY GpiRotate(HPS hps, PMATRIXLF pmatlfArray, LONG lOptions,
                         FIXED fxAngle, PPOINTL pptlCenter);
 
+
+/* ---- Attribute bundles, picking, segments and graphics data -------- */
+
+/* GpiSetAttrs, GpiQueryAttrs: the primitive types. */
+#define PRIM_LINE    1L
+#define PRIM_CHAR    2L
+#define PRIM_MARKER  3L
+#define PRIM_AREA    4L
+#define PRIM_IMAGE   5L
+
+/* A bundle is a LINEBUNDLE, CHARBUNDLE, MARKERBUNDLE, AREABUNDLE or
+   IMAGEBUNDLE. This file does not declare them. */
+typedef PVOID PBUNDLE;
+
+BOOL APIENTRY GpiSetAttrs(HPS hps, LONG lPrimType, ULONG flAttrMask,
+                          ULONG flDefMask, PBUNDLE ppbunAttrs);
+LONG APIENTRY GpiQueryAttrs(HPS hps, LONG lPrimType, ULONG flAttrMask,
+                            PBUNDLE ppbunAttrs);
+BOOL APIENTRY GpiSetDefAttrs(HPS hps, LONG lPrimType, ULONG flAttrMask,
+                             PBUNDLE ppbunAttrs);
+BOOL APIENTRY GpiQueryDefAttrs(HPS hps, LONG lPrimType, ULONG flAttrMask,
+                               PBUNDLE ppbunAttrs);
+
+/* Picking (correlation). */
+#define PICKAP_DEFAULT  0L
+#define PICKAP_REC      2L
+#define PICKSEL_VISIBLE 0L
+#define PICKSEL_ALL     1L
+
+BOOL APIENTRY GpiSetPickApertureSize(HPS hps, LONG lOptions, PSIZEL psizlSize);
+BOOL APIENTRY GpiQueryPickApertureSize(HPS hps, PSIZEL psizlSize);
+BOOL APIENTRY GpiSetPickAperturePosition(HPS hps, PPOINTL pptlPick);
+BOOL APIENTRY GpiQueryPickAperturePosition(HPS hps, PPOINTL pptlPoint);
+LONG APIENTRY GpiCorrelateChain(HPS hps, LONG lType, PPOINTL pptlPick,
+                                LONG lMaxHits, LONG lMaxDepth, PLONG pl2);
+LONG APIENTRY GpiCorrelateFrom(HPS hps, LONG lFirstSegment, LONG lLastSegment,
+                               LONG lType, PPOINTL pptlPick, LONG lMaxHits,
+                               LONG lMaxDepth, PLONG plSegTag);
+LONG APIENTRY GpiCorrelateSegment(HPS hps, LONG lSegment, LONG lType,
+                                  PPOINTL pptlPick, LONG lMaxHits,
+                                  LONG lMaxDepth, PLONG alSegTag);
+
+/* Segments. */
+#define LOWER_PRI  (-1L)
+#define HIGHER_PRI 1L
+
+LONG APIENTRY GpiQuerySegmentNames(HPS hps, LONG lFirstSegid, LONG lLastSegid,
+                                   LONG lMax, PLONG alSegids);
+BOOL APIENTRY GpiSetSegmentPriority(HPS hps, LONG lSegid, LONG lRefSegid,
+                                    LONG lOrder);
+LONG APIENTRY GpiQuerySegmentPriority(HPS hps, LONG lRefSegid, LONG lOrder);
+BOOL APIENTRY GpiCallSegmentMatrix(HPS hps, LONG lSegment, LONG lCount,
+                                   PMATRIXLF pmatlfArray, LONG lOptions);
+LONG APIENTRY GpiErrorSegmentData(HPS hps, PLONG plSegment, PLONG plContext);
+LONG APIENTRY GpiQueryElementType(HPS hps, PLONG plType, LONG lLength,
+                                  PSZ pszData);
+LONG APIENTRY GpiQueryElement(HPS hps, LONG lOff, LONG lMaxLength, PBYTE pbData);
+BOOL APIENTRY GpiSuspendPlay(HPS hps);
+BOOL APIENTRY GpiResumePlay(HPS hps);
+
+/* Graphics orders. */
+#define DFORM_NOCONV     0L
+#define DFORM_S370SHORT  1L
+#define DFORM_PCSHORT    2L
+#define DFORM_PCLONG     4L
+
+LONG APIENTRY GpiGetData(HPS hps, LONG lSegid, PLONG plOffset, LONG lFormat,
+                         LONG lLength, PBYTE pbData);
+LONG APIENTRY GpiPutData(HPS hps, LONG lFormat, PLONG plCount, PBYTE pbData);
+
+/* An image: one bit for each pixel, in the current image colors. */
+LONG APIENTRY GpiImage(HPS hps, LONG lFormat, PSIZEL psizlImageSize,
+                       LONG lLength, PBYTE pbData);
+
+BOOL APIENTRY GpiQueryBitmapParameters(HBITMAP hbm, PBITMAPINFOHEADER pbmpData);
+BOOL APIENTRY GpiRealizeColorTable(HPS hps);
+BOOL APIENTRY GpiUnrealizeColorTable(HPS hps);
+
 #ifdef __cplusplus
 }
 #endif

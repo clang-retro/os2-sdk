@@ -3,9 +3,10 @@
 - `include/os21x/`: the 16-bit OS/2 1.x API (`os2.h`): types, the Dos
   calls, Vio, Kbd and Mou, the error codes, and the OS/2 1.x Presentation
   Manager: windows, messages, frames, menus, dialogs, the controls, the
-  clipboard and pointers (`pmwin.h`), presentation spaces, fonts and
-  bitmaps (`pmgpi.h`), the switch list and profiles (`pmshl.h`), and
-  Advanced VIO (`pmavio.h`). The Dos calls include queues, named pipes,
+  clipboard, pointers, hooks and dynamic data exchange (DDE) (`pmwin.h`),
+  presentation spaces, fonts, bitmaps, segments and picking (`pmgpi.h`),
+  the switch list and profiles (`pmshl.h`), the help manager
+  (`pmhelp.h`), and Advanced VIO (`pmavio.h`). The Dos calls include queues, named pipes,
   sessions, signals, timers, device monitors and the code page calls.
   Every
   function is `__far __pascal` with far pointers, as in the IBM and
@@ -19,7 +20,7 @@
   IOCTLs), the error codes, and the Presentation Manager: windows and
   messages, frames, menus, dialogs, accelerators, the standard controls
   (buttons, entry fields, list boxes, combo boxes, scroll bars, MLEs, spin
-  buttons), the clipboard, pointers and cursors (`pmwin.h`); presentation
+  buttons), the clipboard, pointers and cursors, and DDE (`pmwin.h`); presentation
   spaces, colors, lines, areas, paths, fonts and bitmaps (`pmgpi.h`); the
   spooler: print queues, jobs, devices and spool files (`pmspl.h`); the
   window list, profiles and program start (`pmshl.h`); the file dialog
