@@ -48,13 +48,15 @@ AREAS = [
 OTHER = "Other"
 
 # A declaration: "TYPE APIENTRY Name(" (the type can be a pointer, and
-# GLAPIENTRY and _System, which the TCP/IP headers use, are the same as
-# APIENTRY) or, in the bsesub.h of the 32-bit
-# headers, "static __inline__ TYPE Name(". Typedefs are skipped.
+# GLAPIENTRY, SOMLINK and _System, which the TCP/IP headers use, are the
+# same as APIENTRY) or, in the bsesub.h of the 32-bit headers, "static
+# __inline__ TYPE Name(". The SOM class data of wpclass.h is
+# "} SOMDLINK Name;". Typedefs are skipped.
 DECL = re.compile(
-    r"^(?!\s*(?:typedef|#|/\*|\*))[^\n]*?\b(?:GLAPIENTRY|APIENTRY|EXPENTRY|_System)\s+"
+    r"^(?!\s*(?:typedef|#|/\*|\*))[^\n]*?\b(?:GLAPIENTRY|APIENTRY|EXPENTRY|_System|SOMLINK)\s+"
     r"(\w+)\s*\("
-    r"|^static\s+__inline__\s+[\w\s\*]+?\b(\w+)\s*\(", re.M)
+    r"|^static\s+__inline__\s+[\w\s\*]+?\b(\w+)\s*\("
+    r"|^\}\s*SOMDLINK\s+(\w+)\s*;", re.M)
 
 
 def key(name):
@@ -62,9 +64,11 @@ def key(name):
 
     The 16-bit names are upper case (VIOWRTTTY), and the 32-bit list has
     the 16-bit Vio, Kbd and Mou entry points as VIO16WRTTTY. Both become
-    VIOWRTTTY.
+    VIOWRTTTY. PMWP exports most SOM class data twice, with and without a
+    leading underscore (_WPObjectClassData), at the same ordinal: the
+    underscore is removed.
     """
-    name = name.upper()
+    name = name.upper().lstrip("_")
     m = re.match(r"^(VIO|KBD|MOU)16(\w+)$", name)
     return m.group(1) + m.group(2) if m else name
 
@@ -92,7 +96,7 @@ def declared(incdir):
             if name.endswith(".h"):
                 with open(os.path.join(d, name)) as f:
                     for m in DECL.finditer(f.read()):
-                        found.add(key(m.group(1) or m.group(2)))
+                        found.add(key(m.group(1) or m.group(2) or m.group(3)))
     return found
 
 

@@ -27,6 +27,8 @@ jobs:
       - run: |
           python3 tools/gen-bsesub.py | diff -u include/os2v2/bsesub.h -
           python3 tools/gen-bsesub.py --stubs "$RUNNER_TEMP/stubs"
+      # wpclass.h is what gen-wpclass.py writes.
+      - run: python3 tools/gen-wpclass.py | diff -u include/os2v2/wpclass.h -
       # The resource compiler compiles the example and test resources.
       - run: |
           python3 tools/os2rc.py -I include/os2v2 -r examples/pmnotes.rc "$RUNNER_TEMP/pmnotes.res"

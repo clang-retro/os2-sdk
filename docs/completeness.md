@@ -1,6 +1,6 @@
 # Completeness
 
-The SDK is **71%** complete. This page tells how we measure this number,
+The SDK is **79%** complete. This page tells how we measure this number,
 and gives the number for each area of the API.
 
 ## The reference
@@ -22,23 +22,32 @@ header declares it.
 2. An entry point is "declared" when a header in `include/os21x` (16-bit)
    or `include/os2v2` (32-bit) declares a function with the same name.
    The headers in subdirectories, such as `GL/`, are included.
-   A declaration is an `APIENTRY`, `GLAPIENTRY`, `EXPENTRY` or `_System`
-   (the TCP/IP headers) function,
-   or an inline function of `bsesub.h`.
+   A declaration is an `APIENTRY`, `GLAPIENTRY`, `EXPENTRY`, `SOMLINK` or
+   `_System` (the TCP/IP headers) function, an inline function of
+   `bsesub.h`, or the SOM class data of `wpclass.h` (`} SOMDLINK Name;`).
 3. The comparison ignores the case of letters, because the 16-bit names
    are upper case (`VIOWRTTTY`). The 32-bit list gives the 16-bit Vio, Kbd
    and Mou entry points as `VIO16WRTTTY`. The comparison removes the `16`.
+   PMWP exports most SOM class data two times, with and without a
+   leading underscore (`_WPObjectClassData`), at the same ordinal. The
+   comparison removes the underscore.
 4. Completeness is the number of declared entry points, divided by the
    number of entry points. The result is rounded down. The README number
    is for the two targets together.
 
-The method counts only functions. It does not count structures,
+The method counts only exports. It does not count structures,
 constants, messages or resources. The tests check the structures that the
 headers declare (refer to [Testing](testing.md)).
 
 The reference contains all the exports of each DLL. Some exports are
-internal to OS/2, and the Workplace Shell exports include many SOM
-methods. Thus, 100% is a strict limit.
+internal to OS/2. Thus, 100% is a strict limit.
+
+The Workplace Shell number is high, but it does not show that you can
+write a Workplace Shell class. PMWP.DLL exports only the class objects
+(`WPObjectNewClass`, `WPObjectClassData` and the others). A program
+calls the methods of a class through SOM.DLL, which is not in the
+reference, and through the method bindings of each class, which the SDK
+does not have yet (refer to [Not yet](status.md)).
 
 ## Do the measurement again
 
@@ -68,11 +77,11 @@ The script puts each DLL into one area. The `AREAS` list of
 | Video, keyboard, mouse (Vio, Kbd, Mou) | 32-bit (OS/2 2.x to 4.5) | 110 | 96 | 87% |
 | PM windows and shell (Win, Prf, Drg, Hlp) | 32-bit (OS/2 2.x to 4.5) | 360 | 307 | 85% |
 | PM graphics and printing (Gpi, Spl, Dev) | 32-bit (OS/2 2.x to 4.5) | 341 | 316 | 92% |
-| Workplace Shell (Wp, Som) | 32-bit (OS/2 2.x to 4.5) | 328 | 28 | 8% |
+| Workplace Shell (Wp, Som) | 32-bit (OS/2 2.x to 4.5) | 328 | 322 | 98% |
 | Multimedia (MMIO, MCI, DIVE) | 32-bit (OS/2 2.x to 4.5) | 192 | 57 | 29% |
 | TCP/IP | 32-bit (OS/2 2.x to 4.5) | 183 | 135 | 73% |
 | OpenGL | 32-bit (OS/2 2.x to 4.5) | 591 | 474 | 80% |
 | Unicode and REXX | 32-bit (OS/2 2.x to 4.5) | 124 | 116 | 93% |
-| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **1729** | **70%** |
-| **All areas** | **Both** | **3517** | **2511** | **71%** |
+| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **2023** | **82%** |
+| **All areas** | **Both** | **3517** | **2805** | **79%** |
 <!-- completeness:end -->
