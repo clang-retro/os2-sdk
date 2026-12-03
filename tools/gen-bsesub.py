@@ -11,9 +11,10 @@ The second writes the stubs, one OMF object each (DIR/VIO16WRTTTY.obj
 "call far VIO16WRTTTY; o32 retf", whose far call the loader fixes up.
 
 Each call is listed as (name, parameters). A parameter is (type, name)
-for a 16-bit word, or (type, name, size, out) for a pointer: size is a C
-expression for the bytes it points to, and out is true when the call
-writes there. The call's import is its name in upper case with 16 after
+for a 16-bit word, (type, name, D) for a 32-bit value, or (type, name,
+size, out) for a pointer: size is a C expression for the bytes it points
+to, and out is true when the call writes there. A size that starts with
+"=" is used as it is, after the "=". The call's import is its name in upper case with 16 after
 the first three letters (VioWrtTTY: VIO16WRTTTY), from lib/os2-32.lnk.
 """
 import os
@@ -22,6 +23,7 @@ import struct
 import sys
 
 W = "USHORT"
+D = "dword"
 CALLS = [
     # Video
     ("VioWrtTTY", [("PCCH", "pch", "cb", 0), (W, "cb"), ("HVIO", "hvio")]),
@@ -97,6 +99,31 @@ CALLS = [
     ("VioModeUndo", [(W, "usOwnerInd"), (W, "usKillInd"), (W, "usReserved")]),
     ("VioGetConfig", [(W, "usConfigId"), ("PVIOCONFIGINFO", "pvioin", "pvioin->cb", 1), ("HVIO", "hvio")]),
     ("VioCheckCharType", [("PUSHORT", "pType", "2", 1), (W, "usRow"), (W, "usColumn"), ("HVIO", "hvio")]),
+    ("VioGetBuf", [("PULONG", "pLVB", "4", 1), ("PUSHORT", "pcbLVB", "2", 1), ("HVIO", "hvio")]),
+    ("VioShowBuf", [(W, "offLVB"), (W, "cb"), ("HVIO", "hvio")]),
+    ("VioGetState", [("PVOID", "pState", "=(unsigned short)(pState ? *(PUSHORT)pState : 0)", 1), ("HVIO", "hvio")]),
+    ("VioSetState", [("PVOID", "pState", "=(unsigned short)(pState ? *(PUSHORT)pState : 0)", 0), ("HVIO", "hvio")]),
+    ("VioRegister", [("PCSZ", "pszModName", "__os2_strsize(pszModName)", 0),
+                     ("PCSZ", "pszEntryName", "__os2_strsize(pszEntryName)", 0),
+                     ("ULONG", "flFun1", D), ("ULONG", "flFun2", D)]),
+    ("VioDeRegister", []),
+    # Advanced VIO (AVIO) presentation spaces
+    ("VioCreatePS", [("PHVPS", "phvps", "2", 1), ("SHORT", "sDepth"), ("SHORT", "sWidth"),
+                     ("SHORT", "sFormat"), ("SHORT", "sAttrs"), ("HVPS", "hvpsReserved")]),
+    ("VioDestroyPS", [("HVPS", "hvps")]),
+    ("VioAssociate", [("HDC", "hdc", D), ("HVPS", "hvps")]),
+    ("VioShowPS", [("SHORT", "sDepth"), ("SHORT", "sWidth"), ("SHORT", "soffCell"), ("HVPS", "hvps")]),
+    ("VioGetDeviceCellSize", [("PSHORT", "psHeight", "2", 1), ("PSHORT", "psWidth", "2", 1), ("HVPS", "hvps")]),
+    ("VioSetDeviceCellSize", [("SHORT", "sHeight"), ("SHORT", "sWidth"), ("HVPS", "hvps")]),
+    ("VioGetOrg", [("PSHORT", "psRow", "2", 1), ("PSHORT", "psColumn", "2", 1), ("HVPS", "hvps")]),
+    ("VioSetOrg", [("SHORT", "sRow"), ("SHORT", "sColumn"), ("HVPS", "hvps")]),
+    ("VioCreateLogFont", [("PVOID", "pfat", "56", 0), ("LONG", "lcid", D),
+                          ("PCHAR", "pstr8Name", "=(unsigned short)(pstr8Name ? 8 : 0)", 0), ("HVPS", "hvps")]),
+    ("VioDeleteSetId", [("LONG", "lcid", D), ("HVPS", "hvps")]),
+    ("VioQuerySetIds", [("PLONG", "allcids", "=(unsigned short)(allcids ? lcount * 4 : 0)", 1),
+                        ("PCHAR", "pNames", "=(unsigned short)(pNames ? lcount * 8 : 0)", 1),
+                        ("PLONG", "alTypes", "=(unsigned short)(alTypes ? lcount * 4 : 0)", 1),
+                        ("LONG", "lcount", D), ("HVPS", "hvps")]),
     # More keyboard
     ("KbdOpen", [("PHKBD", "phkbd", "2", 1)]),
     ("KbdClose", [("HKBD", "hkbd")]),
@@ -106,6 +133,18 @@ CALLS = [
     ("KbdSetCp", [(W, "usReserved"), (W, "pidCP"), ("HKBD", "hkbd")]),
     ("KbdXlate", [("PKBDTRANS", "pkbdtrans", "sizeof(KBDTRANS)", 1), ("HKBD", "hkbd")]),
     ("KbdGetHWID", [("PKBDHWID", "pkbdhwid", "pkbdhwid->cb", 1), ("HKBD", "hkbd")]),
+    ("KbdGetCp", [("ULONG", "ulReserved", D), ("PUSHORT", "pidCP", "2", 1), ("HKBD", "hkbd")]),
+    ("KbdRegister", [("PCSZ", "pszModName", "__os2_strsize(pszModName)", 0),
+                     ("PCSZ", "pszEntryPt", "__os2_strsize(pszEntryPt)", 0),
+                     ("ULONG", "flFunMask", D)]),
+    ("KbdDeRegister", []),
+    # More mouse
+    ("MouGetThreshold", [("PTHRESHOLD", "pthreshold", "pthreshold->Length", 1), ("HMOU", "hmou")]),
+    ("MouSetThreshold", [("PTHRESHOLD", "pthreshold", "pthreshold->Length", 0), ("HMOU", "hmou")]),
+    ("MouRegister", [("PCSZ", "pszModName", "__os2_strsize(pszModName)", 0),
+                     ("PCSZ", "pszEntryName", "__os2_strsize(pszEntryName)", 0),
+                     ("ULONG", "flFuns", D)]),
+    ("MouDeRegister", []),
 ]
 
 HEAD = r'''/*
@@ -173,6 +212,8 @@ typedef struct _VIOCONFIGINFO {
 #define VIO_CONFIG_CURRENT   0
 #define VIO_CONFIG_PRIMARY   1
 #define VIO_CONFIG_SECONDARY 2
+/* Advanced VIO: a presentation space handle. */
+typedef USHORT HVPS, *PHVPS;
 #define VP_NOWAIT      0x0000
 #define VP_WAIT        0x0001
 #define VP_OPAQUE      0x0000
@@ -250,6 +291,13 @@ typedef struct _SCALEFACT {
     USHORT rowScale;
     USHORT colScale;
 } SCALEFACT, *PSCALEFACT;
+typedef struct _THRESHOLD {
+    USHORT Length; /* set it before MouGetThreshold */
+    USHORT Level1;
+    USHORT Lev1Mult;
+    USHORT Level2;
+    USHORT lev2Mult;
+} THRESHOLD, *PTHRESHOLD;
 typedef struct _NOPTRRECT {
     USHORT row, col, cRow, cCol;
 } NOPTRRECT, *PNOPTRRECT;
@@ -299,7 +347,7 @@ def import_name(name):
 
 
 def gen(name, params):
-    proto = ", ".join("%s %s" % (p[0], p[1]) for p in params)
+    proto = ", ".join("%s %s" % (p[0], p[1]) for p in params) or "VOID"
     out = ["static __inline__ USHORT %s(%s)" % (name, proto), "{"]
     stub = "__os2_stub_" + import_name(name)
     out.append("    extern const char %s[];" % stub)
@@ -309,16 +357,26 @@ def gen(name, params):
         if len(p) == 2:
             fields.append("USHORT %s;" % p[1])
             init.append(p[1])
+        elif len(p) == 3:
+            fields.append("ULONG %s;" % p[1])
+            init.append("(ULONG)%s" % p[1])
         else:
             fields.append("ULONG %s;" % p[1])
             init.append("(ULONG)%s" % p[1])
+    if not params:
+        out.append("    static char a[1];")
+        out.append("    return (USHORT)__os2_call16(%s, a, 0, 0, 0);" % stub)
+        out.append("}")
+        return "\n".join(out)
     out.append("    struct { %s } __attribute__((packed)) a = { %s };"
                % (" ".join(fields), ", ".join(init)))
     ptrs = [p for p in rev if len(p) == 4]
     if ptrs:
         for p in ptrs:
             size = p[2]
-            if size.startswith("*") or "->" in size or "(" in size and not size.startswith("sizeof"):
+            if size.startswith("="):
+                size = size[1:]
+            elif size.startswith("*") or "->" in size or "(" in size and not size.startswith("sizeof"):
                 # read through a pointer, which may be NULL
                 ptr = size.lstrip("*").split("->")[0].split("(")[-1].rstrip(")")
                 size = "(unsigned short)(%s ? %s : 0)" % (ptr, size)

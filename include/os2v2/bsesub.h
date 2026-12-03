@@ -63,6 +63,8 @@ typedef struct _VIOCONFIGINFO {
 #define VIO_CONFIG_CURRENT   0
 #define VIO_CONFIG_PRIMARY   1
 #define VIO_CONFIG_SECONDARY 2
+/* Advanced VIO: a presentation space handle. */
+typedef USHORT HVPS, *PHVPS;
 #define VP_NOWAIT      0x0000
 #define VP_WAIT        0x0001
 #define VP_OPAQUE      0x0000
@@ -140,6 +142,13 @@ typedef struct _SCALEFACT {
     USHORT rowScale;
     USHORT colScale;
 } SCALEFACT, *PSCALEFACT;
+typedef struct _THRESHOLD {
+    USHORT Length; /* set it before MouGetThreshold */
+    USHORT Level1;
+    USHORT Lev1Mult;
+    USHORT Level2;
+    USHORT lev2Mult;
+} THRESHOLD, *PTHRESHOLD;
 typedef struct _NOPTRRECT {
     USHORT row, col, cRow, cCol;
 } NOPTRRECT, *PNOPTRRECT;
@@ -613,6 +622,117 @@ static __inline__ USHORT VioCheckCharType(PUSHORT pType, USHORT usRow, USHORT us
     const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pType), 2, 1 } };
     return (USHORT)__os2_call16(__os2_stub_VIO16CHECKCHARTYPE, &a, sizeof a, b, 1);
 }
+static __inline__ USHORT VioGetBuf(PULONG pLVB, PUSHORT pcbLVB, HVIO hvio)
+{
+    extern const char __os2_stub_VIO16GETBUF[];
+    struct { USHORT hvio; ULONG pcbLVB; ULONG pLVB; } __attribute__((packed)) a = { hvio, (ULONG)pcbLVB, (ULONG)pLVB };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pcbLVB), 2, 1 }, { __builtin_offsetof(__typeof__(a), pLVB), 4, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16GETBUF, &a, sizeof a, b, 2);
+}
+static __inline__ USHORT VioShowBuf(USHORT offLVB, USHORT cb, HVIO hvio)
+{
+    extern const char __os2_stub_VIO16SHOWBUF[];
+    struct { USHORT hvio; USHORT cb; USHORT offLVB; } __attribute__((packed)) a = { hvio, cb, offLVB };
+    return (USHORT)__os2_call16(__os2_stub_VIO16SHOWBUF, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioGetState(PVOID pState, HVIO hvio)
+{
+    extern const char __os2_stub_VIO16GETSTATE[];
+    struct { USHORT hvio; ULONG pState; } __attribute__((packed)) a = { hvio, (ULONG)pState };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pState), (unsigned short)(pState ? *(PUSHORT)pState : 0), 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16GETSTATE, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT VioSetState(PVOID pState, HVIO hvio)
+{
+    extern const char __os2_stub_VIO16SETSTATE[];
+    struct { USHORT hvio; ULONG pState; } __attribute__((packed)) a = { hvio, (ULONG)pState };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pState), (unsigned short)(pState ? *(PUSHORT)pState : 0), 0 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16SETSTATE, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT VioRegister(PCSZ pszModName, PCSZ pszEntryName, ULONG flFun1, ULONG flFun2)
+{
+    extern const char __os2_stub_VIO16REGISTER[];
+    struct { ULONG flFun2; ULONG flFun1; ULONG pszEntryName; ULONG pszModName; } __attribute__((packed)) a = { (ULONG)flFun2, (ULONG)flFun1, (ULONG)pszEntryName, (ULONG)pszModName };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pszEntryName), (unsigned short)(pszEntryName ? __os2_strsize(pszEntryName) : 0), 0 }, { __builtin_offsetof(__typeof__(a), pszModName), (unsigned short)(pszModName ? __os2_strsize(pszModName) : 0), 0 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16REGISTER, &a, sizeof a, b, 2);
+}
+static __inline__ USHORT VioDeRegister(VOID)
+{
+    extern const char __os2_stub_VIO16DEREGISTER[];
+    static char a[1];
+    return (USHORT)__os2_call16(__os2_stub_VIO16DEREGISTER, a, 0, 0, 0);
+}
+static __inline__ USHORT VioCreatePS(PHVPS phvps, SHORT sDepth, SHORT sWidth, SHORT sFormat, SHORT sAttrs, HVPS hvpsReserved)
+{
+    extern const char __os2_stub_VIO16CREATEPS[];
+    struct { USHORT hvpsReserved; USHORT sAttrs; USHORT sFormat; USHORT sWidth; USHORT sDepth; ULONG phvps; } __attribute__((packed)) a = { hvpsReserved, sAttrs, sFormat, sWidth, sDepth, (ULONG)phvps };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), phvps), 2, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16CREATEPS, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT VioDestroyPS(HVPS hvps)
+{
+    extern const char __os2_stub_VIO16DESTROYPS[];
+    struct { USHORT hvps; } __attribute__((packed)) a = { hvps };
+    return (USHORT)__os2_call16(__os2_stub_VIO16DESTROYPS, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioAssociate(HDC hdc, HVPS hvps)
+{
+    extern const char __os2_stub_VIO16ASSOCIATE[];
+    struct { USHORT hvps; ULONG hdc; } __attribute__((packed)) a = { hvps, (ULONG)hdc };
+    return (USHORT)__os2_call16(__os2_stub_VIO16ASSOCIATE, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioShowPS(SHORT sDepth, SHORT sWidth, SHORT soffCell, HVPS hvps)
+{
+    extern const char __os2_stub_VIO16SHOWPS[];
+    struct { USHORT hvps; USHORT soffCell; USHORT sWidth; USHORT sDepth; } __attribute__((packed)) a = { hvps, soffCell, sWidth, sDepth };
+    return (USHORT)__os2_call16(__os2_stub_VIO16SHOWPS, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioGetDeviceCellSize(PSHORT psHeight, PSHORT psWidth, HVPS hvps)
+{
+    extern const char __os2_stub_VIO16GETDEVICECELLSIZE[];
+    struct { USHORT hvps; ULONG psWidth; ULONG psHeight; } __attribute__((packed)) a = { hvps, (ULONG)psWidth, (ULONG)psHeight };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), psWidth), 2, 1 }, { __builtin_offsetof(__typeof__(a), psHeight), 2, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16GETDEVICECELLSIZE, &a, sizeof a, b, 2);
+}
+static __inline__ USHORT VioSetDeviceCellSize(SHORT sHeight, SHORT sWidth, HVPS hvps)
+{
+    extern const char __os2_stub_VIO16SETDEVICECELLSIZE[];
+    struct { USHORT hvps; USHORT sWidth; USHORT sHeight; } __attribute__((packed)) a = { hvps, sWidth, sHeight };
+    return (USHORT)__os2_call16(__os2_stub_VIO16SETDEVICECELLSIZE, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioGetOrg(PSHORT psRow, PSHORT psColumn, HVPS hvps)
+{
+    extern const char __os2_stub_VIO16GETORG[];
+    struct { USHORT hvps; ULONG psColumn; ULONG psRow; } __attribute__((packed)) a = { hvps, (ULONG)psColumn, (ULONG)psRow };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), psColumn), 2, 1 }, { __builtin_offsetof(__typeof__(a), psRow), 2, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16GETORG, &a, sizeof a, b, 2);
+}
+static __inline__ USHORT VioSetOrg(SHORT sRow, SHORT sColumn, HVPS hvps)
+{
+    extern const char __os2_stub_VIO16SETORG[];
+    struct { USHORT hvps; USHORT sColumn; USHORT sRow; } __attribute__((packed)) a = { hvps, sColumn, sRow };
+    return (USHORT)__os2_call16(__os2_stub_VIO16SETORG, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioCreateLogFont(PVOID pfat, LONG lcid, PCHAR pstr8Name, HVPS hvps)
+{
+    extern const char __os2_stub_VIO16CREATELOGFONT[];
+    struct { USHORT hvps; ULONG pstr8Name; ULONG lcid; ULONG pfat; } __attribute__((packed)) a = { hvps, (ULONG)pstr8Name, (ULONG)lcid, (ULONG)pfat };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pstr8Name), (unsigned short)(pstr8Name ? 8 : 0), 0 }, { __builtin_offsetof(__typeof__(a), pfat), 56, 0 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16CREATELOGFONT, &a, sizeof a, b, 2);
+}
+static __inline__ USHORT VioDeleteSetId(LONG lcid, HVPS hvps)
+{
+    extern const char __os2_stub_VIO16DELETESETID[];
+    struct { USHORT hvps; ULONG lcid; } __attribute__((packed)) a = { hvps, (ULONG)lcid };
+    return (USHORT)__os2_call16(__os2_stub_VIO16DELETESETID, &a, sizeof a, 0, 0);
+}
+static __inline__ USHORT VioQuerySetIds(PLONG allcids, PCHAR pNames, PLONG alTypes, LONG lcount, HVPS hvps)
+{
+    extern const char __os2_stub_VIO16QUERYSETIDS[];
+    struct { USHORT hvps; ULONG lcount; ULONG alTypes; ULONG pNames; ULONG allcids; } __attribute__((packed)) a = { hvps, (ULONG)lcount, (ULONG)alTypes, (ULONG)pNames, (ULONG)allcids };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), alTypes), (unsigned short)(alTypes ? lcount * 4 : 0), 1 }, { __builtin_offsetof(__typeof__(a), pNames), (unsigned short)(pNames ? lcount * 8 : 0), 1 }, { __builtin_offsetof(__typeof__(a), allcids), (unsigned short)(allcids ? lcount * 4 : 0), 1 } };
+    return (USHORT)__os2_call16(__os2_stub_VIO16QUERYSETIDS, &a, sizeof a, b, 3);
+}
 
 /* Keyboard */
 static __inline__ USHORT KbdOpen(PHKBD phkbd)
@@ -665,6 +785,55 @@ static __inline__ USHORT KbdGetHWID(PKBDHWID pkbdhwid, HKBD hkbd)
     struct { USHORT hkbd; ULONG pkbdhwid; } __attribute__((packed)) a = { hkbd, (ULONG)pkbdhwid };
     const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pkbdhwid), (unsigned short)(pkbdhwid ? pkbdhwid->cb : 0), 1 } };
     return (USHORT)__os2_call16(__os2_stub_KBD16GETHWID, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT KbdGetCp(ULONG ulReserved, PUSHORT pidCP, HKBD hkbd)
+{
+    extern const char __os2_stub_KBD16GETCP[];
+    struct { USHORT hkbd; ULONG pidCP; ULONG ulReserved; } __attribute__((packed)) a = { hkbd, (ULONG)pidCP, (ULONG)ulReserved };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pidCP), 2, 1 } };
+    return (USHORT)__os2_call16(__os2_stub_KBD16GETCP, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT KbdRegister(PCSZ pszModName, PCSZ pszEntryPt, ULONG flFunMask)
+{
+    extern const char __os2_stub_KBD16REGISTER[];
+    struct { ULONG flFunMask; ULONG pszEntryPt; ULONG pszModName; } __attribute__((packed)) a = { (ULONG)flFunMask, (ULONG)pszEntryPt, (ULONG)pszModName };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pszEntryPt), (unsigned short)(pszEntryPt ? __os2_strsize(pszEntryPt) : 0), 0 }, { __builtin_offsetof(__typeof__(a), pszModName), (unsigned short)(pszModName ? __os2_strsize(pszModName) : 0), 0 } };
+    return (USHORT)__os2_call16(__os2_stub_KBD16REGISTER, &a, sizeof a, b, 2);
+}
+static __inline__ USHORT KbdDeRegister(VOID)
+{
+    extern const char __os2_stub_KBD16DEREGISTER[];
+    static char a[1];
+    return (USHORT)__os2_call16(__os2_stub_KBD16DEREGISTER, a, 0, 0, 0);
+}
+
+/* Mouse */
+static __inline__ USHORT MouGetThreshold(PTHRESHOLD pthreshold, HMOU hmou)
+{
+    extern const char __os2_stub_MOU16GETTHRESHOLD[];
+    struct { USHORT hmou; ULONG pthreshold; } __attribute__((packed)) a = { hmou, (ULONG)pthreshold };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pthreshold), (unsigned short)(pthreshold ? pthreshold->Length : 0), 1 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16GETTHRESHOLD, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT MouSetThreshold(PTHRESHOLD pthreshold, HMOU hmou)
+{
+    extern const char __os2_stub_MOU16SETTHRESHOLD[];
+    struct { USHORT hmou; ULONG pthreshold; } __attribute__((packed)) a = { hmou, (ULONG)pthreshold };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pthreshold), (unsigned short)(pthreshold ? pthreshold->Length : 0), 0 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16SETTHRESHOLD, &a, sizeof a, b, 1);
+}
+static __inline__ USHORT MouRegister(PCSZ pszModName, PCSZ pszEntryName, ULONG flFuns)
+{
+    extern const char __os2_stub_MOU16REGISTER[];
+    struct { ULONG flFuns; ULONG pszEntryName; ULONG pszModName; } __attribute__((packed)) a = { (ULONG)flFuns, (ULONG)pszEntryName, (ULONG)pszModName };
+    const struct __os2_buf16 b[] = { { __builtin_offsetof(__typeof__(a), pszEntryName), (unsigned short)(pszEntryName ? __os2_strsize(pszEntryName) : 0), 0 }, { __builtin_offsetof(__typeof__(a), pszModName), (unsigned short)(pszModName ? __os2_strsize(pszModName) : 0), 0 } };
+    return (USHORT)__os2_call16(__os2_stub_MOU16REGISTER, &a, sizeof a, b, 2);
+}
+static __inline__ USHORT MouDeRegister(VOID)
+{
+    extern const char __os2_stub_MOU16DEREGISTER[];
+    static char a[1];
+    return (USHORT)__os2_call16(__os2_stub_MOU16DEREGISTER, a, 0, 0, 0);
 }
 
 #ifdef __cplusplus

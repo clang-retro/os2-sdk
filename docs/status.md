@@ -2,10 +2,11 @@
 
 - Threads calling into a 16-bit DLL at once: the 16-bit C library is
   built for one thread.
-- The rarer Vio, Kbd and Mou calls from 32-bit code: `bsesub.h` has 72
+- The rarer Vio, Kbd and Mou calls from 32-bit code: `bsesub.h` has 96
   calls, and a call is added with a line in `tools/gen-bsesub.py`. The
-  calls that use 16:16 pointers in their data (`VioGetBuf`, `VioGetFont`,
-  `VioGetPhysBuf`) or a 32-bit value (`KbdGetCp`) are not there.
+  calls that use 16:16 pointers in their data (`VioGetFont`,
+  `VioSetFont`, `VioGetPhysBuf`) are not there. `VioGetBuf` gives a 16:16
+  pointer: convert it before you use it.
 - Threads and C++ in 16-bit programs.
 - The SOM classes of the Workplace Shell (`WPObject`, `WPFolder` and the
   others) and the SOM runtime. `pmwp.h` has only the `Win` calls of

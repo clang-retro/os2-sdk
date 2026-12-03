@@ -26,7 +26,8 @@
   window list, profiles and program start (`pmshl.h`); the file dialog
   and drag and drop (`pmstddlg.h`); and the help manager (`pmhelp.h`). `APIENTRY` is the
   C convention, which is what OS/2's `_System` is. The video, keyboard and mouse calls (Vio, Kbd, Mou), which
-  are 16-bit on every OS/2, are in `bsesub.h` (see below).
+  are 16-bit on every OS/2, are in `bsesub.h` (see below), with the
+  Advanced VIO presentation spaces (`VioCreatePS`, `VioAssociate`).
 - `include/os2v2/`, other APIs: each one has its own header, which
   `os2.h` does not include, except `pmwp.h`.
   - `pmwp.h`: the Workplace Shell calls of PMWP.DLL (create, find, open,
