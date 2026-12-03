@@ -1,6 +1,6 @@
 # Completeness
 
-The SDK is **68%** complete. This page tells how we measure this number,
+The SDK is **70%** complete. This page tells how we measure this number,
 and gives the number for each area of the API.
 
 ## The reference
@@ -61,18 +61,18 @@ The script puts each DLL into one area. The `AREAS` list of
 | --- | --- | ---: | ---: | ---: |
 | Control Program (Dos) | 16-bit (OS/2 1.x) | 258 | 177 | 68% |
 | Video, keyboard, mouse (Vio, Kbd, Mou) | 16-bit (OS/2 1.x) | 130 | 100 | 76% |
-| PM windows and shell (Win, Prf, Drg, Hlp) | 16-bit (OS/2 1.x) | 398 | 232 | 58% |
-| PM graphics and printing (Gpi, Spl, Dev) | 16-bit (OS/2 1.x) | 271 | 219 | 80% |
-| **All areas** | **16-bit (OS/2 1.x)** | **1057** | **728** | **68%** |
+| PM windows and shell (Win, Prf, Drg, Hlp) | 16-bit (OS/2 1.x) | 398 | 260 | 65% |
+| PM graphics and printing (Gpi, Spl, Dev) | 16-bit (OS/2 1.x) | 271 | 245 | 90% |
+| **All areas** | **16-bit (OS/2 1.x)** | **1057** | **782** | **73%** |
 | Control Program (Dos) | 32-bit (OS/2 2.x to 4.5) | 231 | 200 | 86% |
 | Video, keyboard, mouse (Vio, Kbd, Mou) | 32-bit (OS/2 2.x to 4.5) | 110 | 72 | 65% |
-| PM windows and shell (Win, Prf, Drg, Hlp) | 32-bit (OS/2 2.x to 4.5) | 360 | 304 | 84% |
-| PM graphics and printing (Gpi, Spl, Dev) | 32-bit (OS/2 2.x to 4.5) | 341 | 288 | 84% |
+| PM windows and shell (Win, Prf, Drg, Hlp) | 32-bit (OS/2 2.x to 4.5) | 360 | 307 | 85% |
+| PM graphics and printing (Gpi, Spl, Dev) | 32-bit (OS/2 2.x to 4.5) | 341 | 316 | 92% |
 | Workplace Shell (Wp, Som) | 32-bit (OS/2 2.x to 4.5) | 328 | 28 | 8% |
 | Multimedia (MMIO, MCI, DIVE) | 32-bit (OS/2 2.x to 4.5) | 192 | 53 | 27% |
 | TCP/IP | 32-bit (OS/2 2.x to 4.5) | 183 | 135 | 73% |
 | OpenGL | 32-bit (OS/2 2.x to 4.5) | 591 | 474 | 80% |
 | Unicode and REXX | 32-bit (OS/2 2.x to 4.5) | 124 | 116 | 93% |
-| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **1670** | **67%** |
-| **All areas** | **Both** | **3517** | **2398** | **68%** |
+| **All areas** | **32-bit (OS/2 2.x to 4.5)** | **2460** | **1701** | **69%** |
+| **All areas** | **Both** | **3517** | **2483** | **70%** |
 <!-- completeness:end -->

@@ -89,6 +89,17 @@ BOOL  APIENTRY PrfQueryProfileData(HINI hini, PCSZ pszApp, PCSZ pszKey, PVOID pB
 BOOL  APIENTRY PrfWriteProfileData(HINI hini, PCSZ pszApp, PCSZ pszKey, PVOID pData,
                                    ULONG cchDataLen);
 
+/* The names of the user and system profiles (16 bytes). */
+typedef struct _PRFPROFILE {
+    ULONG cchUserName;
+    PSZ   pszUserName;
+    ULONG cchSysName;
+    PSZ   pszSysName;
+} PRFPROFILE, FAR *PPRFPROFILE;
+
+BOOL  APIENTRY PrfQueryProfile(HAB hab, PPRFPROFILE pPrfProfile);
+BOOL  APIENTRY PrfReset(HAB hab, PPRFPROFILE pPrfProfile);
+
 /* ---- OS2.INI profile calls of OS/2 1.1 ----------------------------- */
 
 SHORT  APIENTRY WinQueryProfileInt(HAB hab, PSZ pszAppName, PSZ pszKeyName,

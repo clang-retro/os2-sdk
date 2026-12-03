@@ -4,8 +4,8 @@
  * windows and frames, messages, painting, message boxes, menus, dialogs,
  * the standard controls (buttons, static text, entry fields, list boxes,
  * scroll bars, and the combination boxes and multi-line entry fields of
- * OS/2 1.2), accelerator tables, pointers, the cursor and the clipboard.
- * Not yet: hooks, atoms and help.
+ * OS/2 1.2), accelerator tables, pointers, the cursor, the clipboard,
+ * hooks and dynamic data exchange (DDE). The help manager is in pmhelp.h.
  *
  * Every function is __far __pascal and every pointer far. Window
  * procedures are MRESULT EXPENTRY Proc(HWND, USHORT, MPARAM, MPARAM): the
@@ -1352,6 +1352,155 @@ BOOL APIENTRY WinQuerySendMsg(HAB hab, HMQ hmqSender, HMQ hmqReceiver,
                               PQMSG pqmsg);
 BOOL APIENTRY WinReplyMsg(HAB hab, HMQ hmqSender, HMQ hmqReceiver,
                           MRESULT mresult);
+
+/* ---- Dynamic data exchange (DDE) ----------------------------------- */
+
+#define WM_DDE_FIRST       0x00a0
+#define WM_DDE_INITIATE    0x00a0
+#define WM_DDE_REQUEST     0x00a1
+#define WM_DDE_ACK         0x00a2
+#define WM_DDE_DATA        0x00a3
+#define WM_DDE_ADVISE      0x00a4
+#define WM_DDE_UNADVISE    0x00a5
+#define WM_DDE_POKE        0x00a6
+#define WM_DDE_EXECUTE     0x00a7
+#define WM_DDE_TERMINATE   0x00a8
+#define WM_DDE_INITIATEACK 0x00a9
+#define WM_DDE_LAST        0x00af
+
+/* DDESTRUCT.fsStatus. */
+#define DDE_FACK          0x0001
+#define DDE_FBUSY         0x0002
+#define DDE_FNODATA       0x0004
+#define DDE_FACKREQ       0x0008
+#define DDE_FRESPONSE     0x0010
+#define DDE_NOTPROCESSED  0x0020
+#define DDE_FRESERVED     0x00c0
+#define DDE_FAPPSTATUS    0xff00
+
+/* DDESTRUCT.usFormat: the standard formats. */
+#define DDEFMT_TEXT       0x0001
+
+/* The data of a DDE message (12 bytes). The item name and the data
+   follow the structure, in the same shared memory. */
+typedef struct _DDESTRUCT {
+    ULONG  cbData;
+    USHORT fsStatus;
+    USHORT usFormat;
+    USHORT offszItemName;
+    USHORT offabData;
+} DDESTRUCT, FAR *PDDESTRUCT;
+
+#define DDES_PSZITEMNAME(pddes) \
+    ((PSZ)((PBYTE)(pddes) + (pddes)->offszItemName))
+#define DDES_PABDATA(pddes) \
+    ((PVOID)((PBYTE)(pddes) + (pddes)->offabData))
+
+/* The parameter of WM_DDE_INITIATE (10 bytes). */
+typedef struct _DDEINIT {
+    USHORT cb;
+    PSZ    pszAppName;
+    PSZ    pszTopic;
+} DDEINIT, FAR *PDDEINIT;
+
+BOOL    APIENTRY WinDdeInitiate(HWND hwndClient, PSZ pszAppName,
+                                PSZ pszTopicName);
+MRESULT APIENTRY WinDdeRespond(HWND hwndClient, HWND hwndServer,
+                               PSZ pszAppName, PSZ pszTopicName);
+BOOL    APIENTRY WinDdePostMsg(HWND hwndTo, HWND hwndFrom, USHORT wm,
+                               PDDESTRUCT pddest, BOOL fRetry);
+
+/* ---- The cursor, tracking and frames ------------------------------- */
+
+/* The state of the cursor (30 bytes). */
+typedef struct _CURSORINFO {
+    HWND   hwnd;
+    SHORT  x;
+    SHORT  y;
+    SHORT  cx;
+    SHORT  cy;
+    USHORT fs;
+    RECTL  rclClip;
+} CURSORINFO, FAR *PCURSORINFO;
+
+BOOL APIENTRY WinQueryCursorInfo(HWND hwndDesktop, PCURSORINFO pCursorInfo);
+
+#define TF_LEFT              0x0001
+#define TF_TOP               0x0002
+#define TF_RIGHT             0x0004
+#define TF_BOTTOM            0x0008
+#define TF_MOVE              0x000f
+#define TF_SETPOINTERPOS     0x0010
+#define TF_GRID              0x0020
+#define TF_STANDARD          0x0040
+#define TF_ALLINBOUNDARY     0x0080
+#define TF_VALIDATETRACKRECT 0x0100
+#define TF_PARTINBOUNDARY    0x0200
+
+/* The parameters of WinTrackRect (62 bytes). */
+typedef struct _TRACKINFO {
+    SHORT  cxBorder;
+    SHORT  cyBorder;
+    SHORT  cxGrid;
+    SHORT  cyGrid;
+    SHORT  cxKeyboard;
+    SHORT  cyKeyboard;
+    RECTL  rclTrack;
+    RECTL  rclBoundary;
+    POINTL ptlMinTrackSize;
+    POINTL ptlMaxTrackSize;
+    USHORT fs;
+} TRACKINFO, FAR *PTRACKINFO;
+
+BOOL  APIENTRY WinTrackRect(HWND hwnd, HPS hps, PTRACKINFO pti);
+SHORT APIENTRY WinFormatFrame(HWND hwndFrame, PRECTL prclFrame, PSWP pswp,
+                              USHORT cswpMax, PRECTL prclClient);
+BOOL  APIENTRY WinGetMinPosition(HWND hwnd, PSWP pswp, PPOINTL pptl);
+
+/* ---- Windows, input and the queue (more) --------------------------- */
+
+#define PSF_LOCKWINDOWUPDATE 0x0001
+#define PSF_CLIPUPWARDS      0x0002
+#define PSF_CLIPDOWNWARDS    0x0004
+#define PSF_CLIPSIBLINGS     0x0008
+#define PSF_CLIPCHILDREN     0x0010
+#define PSF_PARENTCLIP       0x0020
+
+HPS   APIENTRY WinGetClipPS(HWND hwnd, HWND hwndClip, USHORT fs);
+BOOL  APIENTRY WinLockWindow(HWND hwnd, BOOL fLock);
+SHORT APIENTRY WinQueryWindowLockCount(HWND hwnd);
+BOOL  APIENTRY WinRegisterWindowDestroy(HWND hwnd);
+BOOL  APIENTRY WinFocusChange(HWND hwndDesktop, HWND hwndSetFocus,
+                              USHORT fsFocusChange);
+BOOL  APIENTRY WinEnablePhysInput(HWND hwndDesktop, BOOL fEnable);
+BOOL  APIENTRY WinIsPhysInputEnabled(HWND hwndDesktop);
+BOOL  APIENTRY WinSetKeyboardStateTable(HWND hwndDesktop,
+                                        PBYTE pKeyStateTable, BOOL fSet);
+
+/* The state of a message queue (12 bytes). */
+typedef struct _MQINFO {
+    USHORT cb;
+    PID    pid;
+    TID    tid;
+    USHORT cmsgs;
+    PVOID  pReserved;
+} MQINFO, FAR *PMQINFO;
+
+BOOL APIENTRY WinQueryQueueInfo(HMQ hmq, PMQINFO pmqi, USHORT cbCopy);
+
+/* Wait for a semaphore, and process the sent messages while it waits. */
+USHORT APIENTRY WinMsgSemWait(HSEM hsem, LONG lTimeout);
+USHORT APIENTRY WinMsgMuxSemWait(PUSHORT pisemCleared, PVOID pmxsl,
+                                 LONG lTimeout);
+
+#define SMD_DELAYED     0x0001
+#define SMD_IMMEDIATE   0x0002
+#define SSM_SYNCHRONOUS  0x0001
+#define SSM_ASYNCHRONOUS 0x0002
+#define SSM_MIXED        0x0003
+
+BOOL APIENTRY WinSetMsgMode(HAB hab, PSZ pszClassName, SHORT control);
+BOOL APIENTRY WinSetSynchroMode(HAB hab, SHORT mode);
 
 /* ---- Libraries of window procedures -------------------------------- */
 
