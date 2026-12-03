@@ -22,6 +22,7 @@
 #include <uconv.h>
 #include <nerrno.h>
 #include <ftpapi.h>
+#include <wpclass.h>
 /* The TCP/IP headers need the C library's sys/types.h, which a host
    clang (check-syntax.sh) does not have. */
 #if __has_include(<sys/types.h>)

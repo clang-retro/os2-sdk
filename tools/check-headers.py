@@ -19,10 +19,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 # A function declaration: "TYPE APIENTRY Name(" (or _System, which the
-# TCP/IP headers use). The type can be a pointer. Typedefs of function
-# types, preprocessor lines and comments are skipped.
-DECL = re.compile(r"^(?!\s*(?:typedef|#|/\*|\*))[^\n]*?\b(?:APIENTRY|EXPENTRY|_System)"
-                  r"\s+(\w+)\s*\(", re.M)
+# TCP/IP headers use, or SOMLINK). The type can be a pointer. Typedefs of
+# function types, preprocessor lines and comments are skipped. The SOM
+# class data of wpclass.h ("} SOMDLINK Name;") is also checked.
+DECL = re.compile(r"^(?!\s*(?:typedef|#|/\*|\*))[^\n]*?\b(?:APIENTRY|EXPENTRY|_System|SOMLINK)"
+                  r"\s+(\w+)\s*\(|^\}\s*SOMDLINK\s+(\w+)\s*;", re.M)
 
 
 def imports(lnk):
@@ -52,7 +53,7 @@ def declared(incdir):
             with open(path) as f:
                 text = f.read()
             for m in DECL.finditer(text):
-                found.setdefault(m.group(1), os.path.relpath(path, top))
+                found.setdefault(m.group(1) or m.group(2), os.path.relpath(path, top))
     return found
 
 

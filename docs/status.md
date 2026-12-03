@@ -8,9 +8,11 @@
   `VioSetFont`, `VioGetPhysBuf`) are not there. `VioGetBuf` gives a 16:16
   pointer: convert it before you use it.
 - Threads and C++ in 16-bit programs.
-- The SOM classes of the Workplace Shell (`WPObject`, `WPFolder` and the
-  others) and the SOM runtime. `pmwp.h` has only the `Win` calls of
-  PMWP.DLL.
+- The SOM classes of the Workplace Shell: `wpclass.h` declares the class
+  objects of PMWP.DLL (`WPObjectNewClass`, `WPObjectClassData` and the
+  others), but not the method names and bindings. The SOM runtime
+  (SOM.DLL) has no import list and no header yet. `som.h` has only the
+  base types.
 - Multimedia: the compound files (`mmioCF` calls), the MIDI calls
   (RTMIDI.DLL), the secondary windows (SW.DLL), the MCI connection calls
   and the MCI messages of each device type.

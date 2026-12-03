@@ -4,8 +4,8 @@
  * and destroy Workplace Shell objects, register object classes, keep
  * window positions and file icons, and shut down the system.
  *
- * The SOM classes of the Workplace Shell (WPObject, WPFolder and the
- * others) are not here. os2.h includes this header.
+ * The class objects of the Workplace Shell SOM classes (WPObject,
+ * WPFolder and the others) are in wpclass.h. os2.h includes this header.
  *
  * Copyright (C) clang-retro contributors.
  * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception

@@ -33,6 +33,11 @@
   - `pmwp.h`: the Workplace Shell calls of PMWP.DLL (create, find, open,
     move, copy and destroy objects, object classes, window positions and
     file icons). `os2.h` includes it.
+  - `som.h`, `wpclass.h`: the base types of SOM 2.x, and the class
+    objects of the Workplace Shell SOM classes of PMWP.DLL (`WPObject`,
+    `WPFolder` and the others, with their metaclasses).
+    `tools/gen-wpclass.py` writes `wpclass.h`. The method bindings and
+    the SOM runtime are not there yet.
   - `os2me.h` (`mmioos2.h`, `mcios2.h`): multimedia file I/O (MMIO.DLL),
     and the Media Control Interface (MDM.DLL and MCIAPI.DLL).
   - `dive.h`: the Direct Interface Video Extensions (DIVE.DLL).
