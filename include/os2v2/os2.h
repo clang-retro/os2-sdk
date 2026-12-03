@@ -4,9 +4,10 @@
  *
  * Everything here is declared whatever INCL_ macros are defined: the Dos
  * calls (bsedos.h, with exceptions in bsexcpt.h), the error codes
- * (bseerr.h), Vio, Kbd and Mou (bsesub.h) and, unless INCL_NOPMAPI is defined, the Presentation
- * Manager: windows, menus, dialogs and controls (pmwin.h), graphics
- * (pmgpi.h), the switch list and profiles (pmshl.h), the file dialog
+ * (bseerr.h), Vio, Kbd and Mou (bsesub.h) and, unless INCL_NOPMAPI is
+ * defined, the Presentation Manager: windows, menus, dialogs and
+ * controls (pmwin.h), graphics (pmgpi.h), the spooler (pmspl.h), the
+ * switch list and profiles (pmshl.h), the file dialog and drag and drop
  * (pmstddlg.h), the help manager (pmhelp.h) and the Workplace Shell
  * calls (pmwp.h). The DosDevIOCtl constants are in bsedev.h, which
  * os2.h does not include. The other APIs have their own headers:
@@ -32,6 +33,7 @@
 #ifndef INCL_NOPMAPI
 #include <pmwin.h>
 #include <pmgpi.h>
+#include <pmspl.h>
 #include <pmshl.h>
 #include <pmstddlg.h>
 #include <pmhelp.h>
