@@ -77,7 +77,8 @@ case $bits in
   cp "$WORK/builtins/lib/os2/libclang_rt.builtins-i386.a" \
      "$out/lib/libclang_rt.builtins.a"
   cp -R "$here/include/os2v2/." "$out/include/"
-  # os2.lnk: every DLL but OpenGL, which the driver gives to the linker.
+  # os2.lnk: every DLL but OpenGL, which the driver gives to the linker,
+  # and SOM.DLL (lib/som.lnk, imports by name).
   # opengl.lnk: OPENGL.DLL and its helpers (GLUT, aux, tk), for a program
   # that links them with -Wl,@opengl.lnk. An import comes before a
   # library, so a program that links softgl must not have them.
@@ -91,6 +92,7 @@ case $bits in
     awk 'NR == FNR { libc[$1] = 1; next }
          !($1 == "import" && ($2 in libc))' "$WORK/libc-names" - \
     > "$out/lib/os2.lnk"
+  cat "$here/lib/som.lnk" >> "$out/lib/os2.lnk"
   { echo "# Imports of OPENGL.DLL, GLUT.DLL, LIBAUX.DLL and LIBTK.DLL."
     echo "# Link them with -Wl,@opengl.lnk; not with softgl."
     grep -E " ($gl)\." "$here/lib/os2-32.lnk"; } > "$out/lib/opengl.lnk"

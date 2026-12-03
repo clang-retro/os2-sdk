@@ -1,0 +1,39 @@
+# Imports of the SOM 2.x runtime (SOM.DLL), by name. Written by hand from
+# the published SOM API: the names are those that include/os2v2/som.h
+# declares. The build appends this list to os2.lnk. tools/completeness.py
+# does not count it: it is not in the reference.
+import somEnvironmentNew SOM.somEnvironmentNew
+import somIsObj SOM.somIsObj
+import somTestCls SOM.somTestCls
+import somResolve SOM.somResolve
+import somParentResolve SOM.somParentResolve
+import somParentNumResolve SOM.somParentNumResolve
+import somClassResolve SOM.somClassResolve
+import somResolveByName SOM.somResolveByName
+import somDataResolve SOM.somDataResolve
+import somGetClassFromMToken SOM.somGetClassFromMToken
+import somIdFromString SOM.somIdFromString
+import somStringFromId SOM.somStringFromId
+import somCheckId SOM.somCheckId
+import somRegisterId SOM.somRegisterId
+import somCompareIds SOM.somCompareIds
+import somTotalRegIds SOM.somTotalRegIds
+import somSetExpectedIds SOM.somSetExpectedIds
+import somUniqueKey SOM.somUniqueKey
+import somBeginPersistentIds SOM.somBeginPersistentIds
+import somEndPersistentIds SOM.somEndPersistentIds
+import somPrintf SOM.somPrintf
+import somPrefixLevel SOM.somPrefixLevel
+import somLPrintf SOM.somLPrintf
+import somGetGlobalEnvironment SOM.somGetGlobalEnvironment
+import somExceptionId SOM.somExceptionId
+import somExceptionValue SOM.somExceptionValue
+import somExceptionFree SOM.somExceptionFree
+import somSetException SOM.somSetException
+import SOMObjectNewClass SOM.SOMObjectNewClass
+import SOMClassNewClass SOM.SOMClassNewClass
+import SOMClassMgrNewClass SOM.SOMClassMgrNewClass
+import SOMObjectClassData SOM.SOMObjectClassData
+import SOMClassClassData SOM.SOMClassClassData
+import SOMClassMgrClassData SOM.SOMClassMgrClassData
+import SOMClassMgrObject SOM.SOMClassMgrObject

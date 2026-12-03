@@ -92,6 +92,20 @@ The `pgl.h` of softgl has the layout of `VISUALCONFIG` that softgl uses.
 A program that reads the fields of `VISUALCONFIG` and imports OPENGL.DLL
 can get incorrect values.
 
+**SOM and the Workplace Shell.** `som.h` declares the core calls of
+SOM.DLL, and `wpclass.h` declares the class objects of PMWP.DLL. The
+imports of SOM.DLL are in `lib/som.lnk`. They are by name, because the
+reference lists of Open Watcom do not have SOM.DLL. The build adds them
+to `os2.lnk`. The SDK does not have the method bindings yet. To call a
+method, get its address by its name, and give the object as the first
+argument:
+
+```c
+typedef ULONG (SOMLINK *wpQueryStyleFn)(SOMObject *self);
+wpQueryStyleFn f = (wpQueryStyleFn)somResolveByName(obj, "wpQueryStyle");
+ULONG style = f(obj);
+```
+
 The C library is picolibc with an OS/2 layer (`libos/os2`): a file
 descriptor is the OS/2 file handle, and `\n` is written as `\r\n` to the
 console and other devices. Files are binary. Directories are read with
