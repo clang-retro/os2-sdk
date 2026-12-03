@@ -21,8 +21,9 @@
   (buttons, entry fields, list boxes, combo boxes, scroll bars, MLEs, spin
   buttons), the clipboard, pointers and cursors (`pmwin.h`); presentation
   spaces, colors, lines, areas, paths, fonts and bitmaps (`pmgpi.h`); the
+  spooler: print queues, jobs, devices and spool files (`pmspl.h`); the
   window list, profiles and program start (`pmshl.h`); the file dialog
-  (`pmstddlg.h`); and the help manager (`pmhelp.h`). `APIENTRY` is the
+  and drag and drop (`pmstddlg.h`); and the help manager (`pmhelp.h`). `APIENTRY` is the
   C convention, which is what OS/2's `_System` is. The video, keyboard and mouse calls (Vio, Kbd, Mou), which
   are 16-bit on every OS/2, are in `bsesub.h` (see below).
 - `include/os2v2/`, other APIs: each one has its own header, which
@@ -49,6 +50,9 @@
   of OS/2's OPENGL.DLL except `gluDeleteMesh`. A program can link softgl,
   or import the functions from OPENGL.DLL (refer to
   [How programs are built](building.md#opengl)).
+  `glut.h` declares the GLUT 3 functions of GLUT.DLL. softgl does not
+  have GLUT. Thus a program that uses GLUT must import GLUT.DLL and
+  OPENGL.DLL (`opengl.lnk`).
 - `lib/call16.c`: the thunk from 32-bit code into the 16-bit API, built
   into `libos2.a` with a 16-bit stub for each call of `bsesub.h`.
 - `lib/os2-16.lnk`, `lib/os2-32.lnk`: `import` directives for every entry

@@ -15,6 +15,7 @@
 #include <GL/glu.h>
 #include <GL/glext.h>
 #include <GL/pgl.h>
+#include <GL/glut.h>
 #include <os2me.h>
 #include <dive.h>
 #include <rexxsaa.h>
@@ -37,6 +38,11 @@ SIZE(struct msghdr, 28);
 #endif
 
 SIZE(CONTEXTRECORD, 176);
+SIZE(DRAGINFO, 20);
+SIZE(DRAGITEM, 36);
+SIZE(DRAGIMAGE, 24);
+SIZE(DRAGTRANSFER, 28);
+SIZE(RENDERFILE, 16);
 SIZE(EXCEPTIONREPORTRECORD, 36);
 SIZE(EXCEPTIONREGISTRATIONRECORD, 8);
 SIZE(STARTDATA, 60);
