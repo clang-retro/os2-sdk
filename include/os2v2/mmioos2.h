@@ -160,6 +160,21 @@ PMMIOPROC APIENTRY mmioInstallIOProc(FOURCC fccIOProc, PMMIOPROC pIOProc,
                                      ULONG ulFlags);
 FOURCC    APIENTRY mmioStringToFOURCC(PCSZ pszString, USHORT usFlags);
 
+/* The standard I/O procedures of MMIO.DLL: DOS files (FOURCC_DOS), memory
+   files (FOURCC_MEM), compound files (FOURCC_CF) and bundle files
+   (FOURCC_BND). Give one to mmioInstallIOProc, or call it from an I/O
+   procedure of your own. */
+#ifndef FOURCC_CF
+#define FOURCC_CF   mmioFOURCC('C', 'F', ' ', ' ')
+#endif
+#ifndef FOURCC_BND
+#define FOURCC_BND  mmioFOURCC('B', 'N', 'D', ' ')
+#endif
+LONG APIENTRY DOSIOProc(PVOID pmmioinfo, USHORT usMsg, LONG lParam1, LONG lParam2);
+LONG APIENTRY MEMIOProc(PVOID pmmioinfo, USHORT usMsg, LONG lParam1, LONG lParam2);
+LONG APIENTRY CFIOProc(PVOID pmmioinfo, USHORT usMsg, LONG lParam1, LONG lParam2);
+LONG APIENTRY BNDIOProc(PVOID pmmioinfo, USHORT usMsg, LONG lParam1, LONG lParam2);
+
 USHORT APIENTRY mmioDescend(HMMIO hmmio, PMMCKINFO pckinfo,
                             PMMCKINFO pckinfoParent, USHORT usFlags);
 USHORT APIENTRY mmioAscend(HMMIO hmmio, PMMCKINFO pckinfo, USHORT usFlags);
