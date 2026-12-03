@@ -10,9 +10,10 @@
 - Threads and C++ in 16-bit programs.
 - The SOM classes of the Workplace Shell: `wpclass.h` declares the class
   objects of PMWP.DLL (`WPObjectNewClass`, `WPObjectClassData` and the
-  others), but not the method names and bindings. The SOM runtime
-  (SOM.DLL) has no import list and no header yet. `som.h` has only the
-  base types.
+  others), but not the method names and bindings. `som.h` has the core
+  calls of the SOM runtime, but not the method bindings of `SOMObject`,
+  `SOMClass` and `SOMClassMgr`. The SOM imports (`lib/som.lnk`) are by
+  name, and are not tested on OS/2 yet.
 - Multimedia: the compound files (`mmioCF` calls), the MIDI calls
   (RTMIDI.DLL), the secondary windows (SW.DLL), the MCI connection calls
   and the MCI messages of each device type.

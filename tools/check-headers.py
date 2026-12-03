@@ -4,7 +4,7 @@
     check-headers.py
 
 Each APIENTRY (and EXPENTRY) function of include/os2v2 must be imported
-by lib/os2-32.lnk, and each one of include/os21x by lib/os2-16.lnk (whose
+by lib/os2-32.lnk or (the SOM runtime) lib/som.lnk, and each one of include/os21x by lib/os2-16.lnk (whose
 names are upper case, as the __pascal convention makes them). A function
 without an import would compile and then fail to link.
 
@@ -59,9 +59,10 @@ def declared(incdir):
 
 def main():
     bad = 0
-    for incdir, lnk, upper in (("os2v2", "os2-32.lnk", False),
-                               ("os21x", "os2-16.lnk", True)):
-        have = imports(lnk)
+    for incdir, lnks, upper in (("os2v2", ("os2-32.lnk", "som.lnk"), False),
+                                ("os21x", ("os2-16.lnk",), True)):
+        have = set().union(*(imports(lnk) for lnk in lnks))
+        lnk = " or lib/".join(lnks)
         decls = declared(incdir)
         missing = [(fn, hdr) for fn, hdr in sorted(decls.items())
                    if (fn.upper() if upper else fn) not in have]
