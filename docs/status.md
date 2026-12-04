@@ -12,8 +12,8 @@
   objects of PMWP.DLL (`WPObjectNewClass`, `WPObjectClassData` and the
   others), but not the method names and bindings. `som.h` has the core
   calls of the SOM runtime, but not the method bindings of `SOMObject`,
-  `SOMClass` and `SOMClassMgr`. The SOM imports (`lib/som.lnk`) are by
-  name, and are not tested on OS/2 yet.
+  `SOMClass` and `SOMClassMgr`. The SOM imports (`lib/som.lnk`) are not
+  tested on OS/2 yet.
 - Multimedia: the compound files (`mmioCF` calls), the MIDI calls
   (RTMIDI.DLL), the secondary windows (SW.DLL), the MCI connection calls
   and the MCI messages of each device type.

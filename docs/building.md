@@ -94,9 +94,11 @@ can get incorrect values.
 
 **SOM and the Workplace Shell.** `som.h` declares the core calls of
 SOM.DLL, and `wpclass.h` declares the class objects of PMWP.DLL. The
-imports of SOM.DLL are in `lib/som.lnk`. They are by name, because the
-reference lists of Open Watcom do not have SOM.DLL. The build adds them
-to `os2.lnk`. The SDK does not have the method bindings yet. To call a
+imports of SOM.DLL are in `lib/som.lnk`, by ordinal. The reference
+lists of Open Watcom do not have SOM.DLL. Thus the names and ordinals
+come from the export table of SOM.DLL of OS/2 Warp 4 (names and ordinals
+only). SOM.DLL has its names only in the non-resident name table, so
+the imports use ordinals. The build adds the imports to `os2.lnk`. The SDK does not have the method bindings yet. To call a
 method, get its address by its name, and give the object as the first
 argument:
 
