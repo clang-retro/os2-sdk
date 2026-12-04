@@ -78,7 +78,7 @@ case $bits in
      "$out/lib/libclang_rt.builtins.a"
   cp -R "$here/include/os2v2/." "$out/include/"
   # os2.lnk: every DLL but OpenGL, which the driver gives to the linker,
-  # and SOM.DLL (lib/som.lnk, imports by name).
+  # and SOM.DLL (lib/som.lnk, imports by ordinal).
   # opengl.lnk: OPENGL.DLL and its helpers (GLUT, aux, tk), for a program
   # that links them with -Wl,@opengl.lnk. An import comes before a
   # library, so a program that links softgl must not have them.

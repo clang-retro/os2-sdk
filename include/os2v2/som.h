@@ -6,8 +6,8 @@
  * The runtime calls of SOM.DLL are here: the environment, method
  * resolution (somResolve, somResolveByName), IDs, output and exceptions,
  * and the class objects of SOMObject, SOMClass and SOMClassMgr. The
- * imports are in lib/som.lnk, by name, and os2.lnk of the sysroot has
- * them.
+ * imports are in lib/som.lnk, by ordinal, and os2.lnk of the sysroot
+ * has them.
  *
  * Not yet: the method bindings of SOMObject, SOMClass and SOMClassMgr.
  * A SOMObject or SOMClass pointer is an opaque handle here. To call a
