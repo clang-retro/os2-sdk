@@ -94,11 +94,17 @@ jobs:
           WORK=$RUNNER_TEMP/os2 DOS_SDK=$PWD/dos-sdk sh os2-sdk/build-sysroot.sh 16 "$SYSROOT"
       - name: Compile the C++26 test
         run: |
-          # std::format does not fit in the one code segment of the small
-          # and compact models.
+          # The small and compact models have one 64 KiB code segment:
+          # std::format of a floating-point value does not fit there, nor of
+          # a range in compact, nor std::format at all with exceptions.
           for m in small medium compact large; do
-            case $m in small|compact) f=-DNO_FORMAT ;; *) f= ;; esac
             for eh in -fno-exceptions -fexceptions; do
+              case $m$eh in
+                small-fno-exceptions) f=-DNO_FLOAT_FORMAT ;;
+                compact-fno-exceptions) f="-DNO_FLOAT_FORMAT -DNO_RANGE_FORMAT" ;;
+                small*|compact*) f=-DNO_FORMAT ;;
+                *) f= ;;
+              esac
               "$BIN/clang++" --target=i8086-pc-os2 -mcmodel=$m \
                 --sysroot="$RUNNER_TEMP/i8086-msdos" -std=c++2c -Os -Wall -Werror \
                 $f $eh os2-sdk/tests/cxx26.cpp -o "$RUNNER_TEMP/cxx26-$m$eh.exe"
