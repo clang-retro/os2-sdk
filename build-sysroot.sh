@@ -140,9 +140,11 @@ case $bits in
   done
   OS=os2 MODELS=$models SYSROOT=$out WORK=$WORK sh "$DOS_SDK/scripts/build-builtins.sh"
   # libc++ and libc++abi, without and with exceptions, and for DLLs.
-  [ -n "$NO_CXX" ] ||
+  if [ -z "$NO_CXX" ]; then
+    mkdir -p "$WORK/libcxx"
     OS=os2 MODELS=$models SYSROOT=$out WORK=$WORK/libcxx \
       sh "$DOS_SDK/scripts/build-libcxx.sh"
+  fi
   cp "$here"/include/os21x/*.h "$out/include/"
   # The C library's own OS/2 header (spawn); the rest are the DOS ones.
   cp "$WORK/picolibc-install-${models%% *}/include/process.h" "$out/include/"
