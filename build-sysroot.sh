@@ -11,14 +11,18 @@
 #                              i8086-msdos sysroot that dos-sdk built:
 #                              include/os2.h ..., lib/os2/os2.lnk and
 #                              lib/os2/<model>/{crt0.obj,libentry.obj,
-#                              libc.a,libclang_rt.builtins.a} and
-#                              lib/os2/{small,medium}/dll/libc.a
+#                              libc.a,libclang_rt.builtins.a,libc++.a,
+#                              libc++abi.a}, lib/os2/<model>/eh (C++
+#                              with exceptions) and
+#                              lib/os2/{small,medium}/dll (for DLLs)
 #
 #   BIN           directory with clang, llvm-ar and the other LLVM tools
 #   LLVM_SRC      clang-retro/llvm checkout (compiler-rt)
 #   PICOLIBC_SRC  clang-retro/picolibc checkout
-#   DOS_SDK       clang-retro/dos-sdk checkout (16-bit: its builtins script;
-#                 default: ../dos-sdk next to this checkout)
+#   DOS_SDK       clang-retro/dos-sdk checkout (16-bit: its builtins and
+#                 libc++ scripts; default: ../dos-sdk next to this checkout)
+#   NO_CXX=1      16-bit: do not build libc++ (build-libcxx.sh makes the
+#                 32-bit one)
 #   OS2_MODELS    16-bit memory models (default: small medium compact large;
 #                 OS/2 has no tiny or huge model)
 #   WORK          build directory (default: ./build-os2-BITS)
@@ -135,6 +139,10 @@ case $bits in
     esac
   done
   OS=os2 MODELS=$models SYSROOT=$out WORK=$WORK sh "$DOS_SDK/scripts/build-builtins.sh"
+  # libc++ and libc++abi, without and with exceptions, and for DLLs.
+  [ -n "$NO_CXX" ] ||
+    OS=os2 MODELS=$models SYSROOT=$out WORK=$WORK/libcxx \
+      sh "$DOS_SDK/scripts/build-libcxx.sh"
   cp "$here"/include/os21x/*.h "$out/include/"
   # The C library's own OS/2 header (spawn); the rest are the DOS ones.
   cp "$WORK/picolibc-install-${models%% *}/include/process.h" "$out/include/"

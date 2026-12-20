@@ -28,6 +28,13 @@ The C++ test with each C++ library:
     clang++ --target=i386-pc-os2 -stdlib=libstdc++ -O2 cxx.cpp -o CXXGNU.EXE
     ./runtests.sh work 60 CXX.EXE CXXGNU.EXE
 
+The C++26 test in 16-bit code, in each memory model. The small and
+compact models have no room for `std::format`:
+
+    clang++ --target=i8086-pc-os2 -mcmodel=large -std=c++2c -Os cxx26.cpp -o CXX26L.EXE
+    clang++ --target=i8086-pc-os2 -mcmodel=small -std=c++2c -Os -DNO_FORMAT cxx26.cpp -o CXX26S.EXE
+    ./runtests.sh work 60 CXX26L.EXE CXX26S.EXE
+
 Needs qemu-system-i386, mtools and python3. The last screen is saved as
 work/screen.ppm.
 

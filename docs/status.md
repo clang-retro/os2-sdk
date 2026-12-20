@@ -7,7 +7,10 @@
   calls that use 16:16 pointers in their data (`VioGetFont`,
   `VioSetFont`, `VioGetPhysBuf`) are not there. `VioGetBuf` gives a 16:16
   pointer: convert it before you use it.
-- Threads and C++ in 16-bit programs.
+- Threads in 16-bit programs.
+- `std::format` and `std::print` in the 16-bit small and compact models:
+  their code does not fit in one 64 KiB code segment. Use the medium or
+  large model.
 - The SOM classes of the Workplace Shell: `wpclass.h` declares the class
   objects of PMWP.DLL (`WPObjectNewClass`, `WPObjectClassData` and the
   others), but not the method names and bindings. `som.h` has the core

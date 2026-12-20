@@ -88,7 +88,9 @@
   builtins, and installs the headers and import lists:
   `build-sysroot.sh 32 i386-os2` makes the 32-bit sysroot, and
   `build-sysroot.sh 16 i8086-msdos` adds the 16-bit libraries to the DOS
-  sysroot, in `lib/os2/<model>` (and `lib/os2/<model>/dll`, below).
+  sysroot, in `lib/os2/<model>` (and `lib/os2/<model>/dll`, below), with
+  libc++ and libc++abi from dos-sdk's `scripts/build-libcxx.sh`
+  (`NO_CXX=1` skips them).
 - `build-libcxx.sh`: builds libc++ and libc++abi for 32-bit OS/2, with
   exceptions, RTTI and threads, into the `i386-os2` sysroot, and the
   unwinder `runtime/unwind-sjlj.c` as `libunwind.a`.

@@ -11,7 +11,9 @@ the directory calls of the C library, `tests/spawn.c` starts itself with
 `spawn`, `exec`, `system` and `popen` and tries `pipe` (16 and 32-bit),
 `tests/threads.c` the C11 threads, locks and per-thread `errno`,
 `tests/cxx.cpp` C++ exceptions (in four threads at once too), RTTI,
-iostreams and `std::thread`, and `tests/vio.c` the Vio, Kbd and
+iostreams and `std::thread`, `tests/cxx26.cpp` C++26 in 16-bit code
+(ranges, `std::format`, coroutines, `std::expected`, `std::mdspan`),
+and `tests/vio.c` the Vio, Kbd and
 Mou calls from 32-bit code. `tests/testdll.c` is a 16-bit DLL that uses
 the C library and `tests/dllapp.c` a program that calls it, and starts
 itself again to check that the DLL's data is per process. All pass on
