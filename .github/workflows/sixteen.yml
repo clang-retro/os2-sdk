@@ -1,6 +1,6 @@
 # Build the 16-bit OS/2 libraries (picolibc, the builtins, libc++ and
-# libc++abi) into a DOS sysroot, and compile the C++26 test in every memory
-# model. It runs when the 16-bit build or its test changes, and for every
+# libc++abi) into a DOS sysroot, and compile the C++26 test and the thread
+# test in every memory model. It runs when the 16-bit build or its test changes, and for every
 # push to main. The programs are only compiled: OS/2 itself is not
 # redistributable, so the Warp 3 tests (tests/README.md) run elsewhere.
 name: 16-bit
@@ -15,6 +15,7 @@ on:
       - include/os21x/**
       - lib/os2-16.lnk
       - tests/cxx26.cpp
+      - tests/threads16.cpp
       - .github/workflows/sixteen.yml
   workflow_dispatch:
 
@@ -111,3 +112,13 @@ jobs:
             done
           done
           ls -l "$RUNNER_TEMP"/cxx26-*.exe
+      - name: Compile the thread test
+        run: |
+          for m in small medium compact large; do
+            for eh in -fno-exceptions -fexceptions; do
+              "$BIN/clang++" --target=i8086-pc-os2 -mcmodel=$m \
+                --sysroot="$RUNNER_TEMP/i8086-msdos" -std=c++20 -Os -Wall -Werror \
+                $eh os2-sdk/tests/threads16.cpp -o "$RUNNER_TEMP/threads16-$m$eh.exe"
+            done
+          done
+          ls -l "$RUNNER_TEMP"/threads16-*.exe

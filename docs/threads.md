@@ -39,7 +39,17 @@ clang++ --target=i8086-pc-os2 -mcmodel=large -std=c++2c -Os prog.cpp -o prog.exe
   libraries in `lib/os2/<model>/eh`, with the setjmp-based unwinder.
 - A DLL in the small or medium model links the libraries in
   `lib/os2/<model>/dll`.
-- There are no threads: the 16-bit C library is built for one thread.
+- Threads are cooperative: `std::thread`, `std::mutex`,
+  `std::condition_variable`, `std::async`, `thread_local` and
+  `steady_clock` work. A thread runs until it waits: on a lock, a
+  condition variable, `join`, `yield` or a sleep. Then the next thread
+  runs. A thread that does not wait stops all other threads. C programs
+  use the same threads through `<pthread.h>`.
+- In the compact and large models, each thread stack is a segment of its
+  own (16 KiB by default). In the small and medium models, the stacks
+  come from the heap in DGROUP (8 KiB by default).
+- Threads in a DLL are not supported: a DLL runs on the stack of the
+  program that calls it.
 - Function-local statics and atomics work: the 16-bit atomic helpers use
   `DosEnterCritSec`, because `CLI` is a protection fault in ring 3.
 - `<filesystem>`, file streams and `sync_with_stdio` work on the C
