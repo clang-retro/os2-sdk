@@ -1,0 +1,113 @@
+# Build the 16-bit OS/2 libraries (picolibc, the builtins, libc++ and
+# libc++abi) into a DOS sysroot, and compile the C++26 test in every memory
+# model. It runs when the 16-bit build or its test changes, and for every
+# push to main. The programs are only compiled: OS/2 itself is not
+# redistributable, so the Warp 3 tests (tests/README.md) run elsewhere.
+name: 16-bit
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE*']
+  pull_request:
+    paths:
+      - build-sysroot.sh
+      - include/os21x/**
+      - lib/os2-16.lnk
+      - tests/cxx26.cpp
+      - .github/workflows/sixteen.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sixteen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: os2-sdk
+          persist-credentials: false
+      - name: Get clang
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset=$(gh api repos/clang-retro/llvm/releases/tags/llvm-prebuilt --jq \
+            '[.assets[] | select(.name | startswith("llvm-linux-"))] | sort_by(.created_at) | last | .name')
+          echo "Using $asset"
+          gh release download llvm-prebuilt -R clang-retro/llvm -p "$asset" -O llvm.tar.zst
+          mkdir -p "$RUNNER_TEMP/llvm"
+          tar --zstd -xf llvm.tar.zst -C "$RUNNER_TEMP/llvm"
+          rm llvm.tar.zst
+          echo "BIN=$RUNNER_TEMP/llvm/bin" >> "$GITHUB_ENV"
+          sha=${asset#llvm-linux-}
+          echo "LLVM_SHA=${sha%%-*}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
+        with:
+          repository: clang-retro/llvm
+          ref: ${{ env.LLVM_SHA }}
+          path: llvm
+          sparse-checkout: |
+            cmake
+            compiler-rt
+            libc
+            libcxx
+            libcxxabi
+            libunwind
+            llvm/cmake
+            llvm/utils/llvm-lit
+            runtimes
+            third-party
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: clang-retro/picolibc
+          path: picolibc
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: clang-retro/dos-sdk
+          path: dos-sdk
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: clang-retro/jwlink
+          path: jwlink
+          persist-credentials: false
+      - name: Build JWlink
+        run: |
+          make -C jwlink -f GccUnix.mak -j"$(nproc)"
+          cp jwlink/build/jwlinkLR/jwlink "$BIN/"
+      - name: Build the 16-bit sysroot
+        env:
+          MODELS: small medium compact large
+        run: |
+          pip install meson ninja
+          export LLVM_SRC=$PWD/llvm PICOLIBC_SRC=$PWD/picolibc SYSROOT=$RUNNER_TEMP/i8086-msdos
+          WORK=$RUNNER_TEMP/dos sh dos-sdk/scripts/build-picolibc.sh
+          WORK=$RUNNER_TEMP/dos sh dos-sdk/scripts/build-builtins.sh
+          WORK=$RUNNER_TEMP/os2 DOS_SDK=$PWD/dos-sdk sh os2-sdk/build-sysroot.sh 16 "$SYSROOT"
+      - name: Compile the C++26 test
+        run: |
+          # The small and compact models have one 64 KiB code segment:
+          # std::format of a floating-point value does not fit there. With
+          # the rest of the test, std::format does not fit at all in
+          # compact, nor in small with exceptions.
+          for m in small medium compact large; do
+            for eh in -fno-exceptions -fexceptions; do
+              case $m$eh in
+                small-fno-exceptions) f=-DNO_FLOAT_FORMAT ;;
+                small*|compact*) f=-DNO_FORMAT ;;
+                *) f= ;;
+              esac
+              "$BIN/clang++" --target=i8086-pc-os2 -mcmodel=$m \
+                --sysroot="$RUNNER_TEMP/i8086-msdos" -std=c++2c -Os -Wall -Werror \
+                $f $eh os2-sdk/tests/cxx26.cpp -o "$RUNNER_TEMP/cxx26-$m$eh.exe"
+            done
+          done
+          ls -l "$RUNNER_TEMP"/cxx26-*.exe

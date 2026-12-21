@@ -109,11 +109,17 @@ ULONG style = f(obj);
 ```
 
 The C library is picolibc with an OS/2 layer (`libos/os2`): a file
-descriptor is the OS/2 file handle, and `\n` is written as `\r\n` to the
-console and other devices. Files are binary. Directories are read with
-`opendir` and `readdir` (`DosFindFirst`); `getcwd`, `chdir`, `getpid` and
-`getppid` work too. `chdir` sets the current directory of a drive but does
-not change the current drive.
+descriptor is the OS/2 file handle. Files, pipes and devices open in text
+mode, as with the DOS and OS/2 C compilers: a read changes `\r\n` to
+`\n` and stops at Ctrl-Z in a file, and a write changes `\n` to `\r\n`.
+`O_BINARY`, the `b` of `fopen`, `setmode` and `_fmode` select binary
+mode. Directories are read with `opendir` and `readdir`
+(`DosFindFirst`); `getcwd`, `chdir`, `getpid` and `getppid` work too.
+`chdir` sets the current directory of a drive but does not change the
+current drive. `chmod` sets the read-only attribute, `truncate`,
+`utimes`, `realpath` and `statvfs` work, and `link`, `symlink` and
+`readlink` fail, because FAT and HPFS have no links. These calls give
+libc++ its `<filesystem>`.
 
 OS/2 has no `fork`, so programs are started with `DosExecPgm`: `system`
 runs `COMSPEC` (or `CMD.EXE` from the `PATH`) with `/c`, and
