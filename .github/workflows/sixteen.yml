@@ -95,13 +95,13 @@ jobs:
       - name: Compile the C++26 test
         run: |
           # The small and compact models have one 64 KiB code segment:
-          # std::format of a floating-point value does not fit there, nor of
-          # a range in compact, nor std::format at all with exceptions.
+          # std::format of a floating-point value does not fit there. With
+          # the rest of the test, std::format does not fit at all in
+          # compact, nor in small with exceptions.
           for m in small medium compact large; do
             for eh in -fno-exceptions -fexceptions; do
               case $m$eh in
                 small-fno-exceptions) f=-DNO_FLOAT_FORMAT ;;
-                compact-fno-exceptions) f="-DNO_FLOAT_FORMAT -DNO_RANGE_FORMAT" ;;
                 small*|compact*) f=-DNO_FORMAT ;;
                 *) f= ;;
               esac
