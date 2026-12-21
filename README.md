@@ -20,6 +20,15 @@ clang --target=i386-pc-os2 -Os hello.c -o hello.exe    # 32-bit
 clang --target=i8086-pc-os2 -Os hello.c -o hello.exe   # 16-bit
 ```
 
+To start a CMake project, use the [CMake template](https://github.com/clang-retro/cmake-template):
+
+```sh
+cmake -B build -DCLANG_RETRO_TARGET=i386-pc-os2
+cmake --build build
+```
+
+Refer to [Start a CMake project](docs/cmake.md).
+
 ## Documentation
 
 - [What is in the SDK](docs/contents.md)
