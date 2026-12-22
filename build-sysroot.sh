@@ -35,9 +35,6 @@ mkdir -p "$out/include" "$out/lib" "$WORK"
 out=$(cd "$out" && pwd) WORK=$(cd "$WORK" && pwd)
 PATH=$BIN:$PATH
 export PATH
-# The cross files run the linker as MSDOS_LD (JWlink next to clang).
-MSDOS_LD=${MSDOS_LD:-$BIN/jwlink}
-export MSDOS_LD
 
 picolibc() { # cross-file build-dir install-dir [meson options]
   cross=$1 build=$2 install=$3
