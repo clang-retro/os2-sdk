@@ -1,13 +1,13 @@
 # Not yet
 
-- Threads calling into a 16-bit DLL at once: the 16-bit C library is
-  built for one thread.
+- Threads calling into a 16-bit DLL at once, and threads in a 16-bit DLL:
+  the threads of 16-bit programs are cooperative threads of the program
+  itself.
 - The rarer Vio, Kbd and Mou calls from 32-bit code: `bsesub.h` has 96
   calls, and a call is added with a line in `tools/gen-bsesub.py`. The
   calls that use 16:16 pointers in their data (`VioGetFont`,
   `VioSetFont`, `VioGetPhysBuf`) are not there. `VioGetBuf` gives a 16:16
   pointer: convert it before you use it.
-- Threads in 16-bit programs.
 - `std::format` and `std::print` of a floating-point value in the 16-bit
   small and compact models: the floating-point formatters do not fit in
   one 64 KiB code segment with the rest. Use the medium or large model.

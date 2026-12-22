@@ -37,6 +37,13 @@ the rest of the test (`-DNO_FORMAT`):
     clang++ --target=i8086-pc-os2 -mcmodel=small -std=c++2c -Os -DNO_FLOAT_FORMAT cxx26.cpp -o CXX26S.EXE
     ./runtests.sh work 60 CXX26L.EXE CXX26S.EXE
 
+The threads of 16-bit programs, in each memory model, with and without
+exceptions:
+
+    clang++ --target=i8086-pc-os2 -mcmodel=small -std=c++20 -Os threads16.cpp -o THRS.EXE
+    clang++ --target=i8086-pc-os2 -mcmodel=large -std=c++20 -Os -fexceptions threads16.cpp -o THRLE.EXE
+    ./runtests.sh work 60 THRS.EXE THRLE.EXE
+
 Needs qemu-system-i386, mtools and python3. The last screen is saved as
 work/screen.ppm.
 
