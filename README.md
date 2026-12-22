@@ -4,7 +4,7 @@
 [![target: OS/2](https://clang-retro.github.io/assets/brand/badges/os2.svg)](https://clang-retro.github.io/os2-sdk/)
 
 The OS/2 SDK lets you make C programs and DLLs for OS/2 with the clang,
-picolibc and JWlink of clang-retro:
+picolibc and lld of clang-retro:
 
 | Target | Triple | Output | Operates on |
 | --- | --- | --- | --- |

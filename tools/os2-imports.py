@@ -5,7 +5,7 @@
     clang --target=i8086-pc-os2 app.c -Wl,@mydll.lnk
 
 Reads the resident and nonresident name tables of a 16-bit (NE) or 32-bit
-(LX) DLL and prints one JWlink directive per exported name, by ordinal:
+(LX) DLL and prints one linker directive per exported name, by ordinal:
 
     import DLLCOUNT MYDLL.1
 

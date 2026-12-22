@@ -1,7 +1,7 @@
 # How programs are built
 
-**32-bit.** clang compiles to ELF objects; JWlink links them with
-`format os2 lx`. `crt0.o` is first: OS/2 calls `_start` with the
+**32-bit.** clang compiles to ELF objects; omf-ld (lld) links them into
+an LX file. `crt0.o` is first: OS/2 calls `_start` with the
 environment and the command line, which become `environ` and `argv`. The
 heap is address space reserved with `DosAllocMem` and committed as
 `malloc` grows it. Programs are marked to run in a window (`pmcompatible`);
@@ -9,11 +9,11 @@ heap is address space reserved with `DosAllocMem` and committed as
 is initialized for each process that loads it, and has its data per
 process. Mark its exports with `__export` (or VisualAge's `_Export`, or
 `__attribute__((dllexport))`): clang leaves an `-export:` directive for
-each in the object, which JWlink reads.
+each in the object, which omf-ld reads.
 
 **16-bit.** clang compiles to OMF objects for a memory model (small,
-medium, compact or large; OS/2 has no tiny or huge model) and JWlink links
-them with `format os2`. The code is compiled as for 16-bit Windows: the
+medium, compact or large; OS/2 has no tiny or huge model) and omf-ld links
+them into an NE file. The code is compiled as for 16-bit Windows: the
 stack segment may not be DGROUP, so `va_list` and returned structures are
 far. The heap is the rest of DGROUP, grown to 64 KiB with `DosReallocSeg`,
 in the small and medium models, and a 64 KiB segment from `DosAllocSeg` in

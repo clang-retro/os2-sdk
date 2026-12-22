@@ -75,15 +75,6 @@ jobs:
           repository: clang-retro/dos-sdk
           path: dos-sdk
           persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          repository: clang-retro/jwlink
-          path: jwlink
-          persist-credentials: false
-      - name: Build JWlink
-        run: |
-          make -C jwlink -f GccUnix.mak -j"$(nproc)"
-          cp jwlink/build/jwlinkLR/jwlink "$BIN/"
       - name: Build the 16-bit sysroot
         env:
           MODELS: small medium compact large
