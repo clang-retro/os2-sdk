@@ -7,6 +7,13 @@ hide:
 
 <!-- include README.md "" -->
 
+## Targets
+
+| Target | Triple | Output | Operates on |
+| --- | --- | --- | --- |
+| 16-bit OS/2 1.x | `i8086-pc-os2` | NE program or DLL | OS/2 1.x, and 2.x to 4.x and ArcaOS |
+| 32-bit OS/2 | `i386-pc-os2` | LX program or DLL | OS/2 2.0 to 4.x, eComStation, ArcaOS |
+
 ## Examples
 
 ```sh
